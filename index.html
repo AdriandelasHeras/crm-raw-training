@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAW Training · CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#121212; --panel:#1b1b1b; --panel2:#242424; --line:#2f2f2f;
+    --side:#0c0c0c; --thead:#161616;
+    --ink:#f2f2f2; --muted:#9a9a9a; --dim:#5c5c5c;
+    --lime:#c6ff00; --lime-soft:rgba(198,255,0,.12); --on-lime:#121212;
+    --orange:#ff6b1a; --orange-soft:rgba(255,107,26,.14);
+    --red:#ff4d4d; --red-soft:rgba(255,77,77,.14);
+    --blue:#5cc8ff; --blue-soft:rgba(92,200,255,.13);
+    --display:'Bebas Neue', Impact, 'Arial Narrow', sans-serif;
+    --body:'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px}
+  ::selection{background:var(--lime);color:var(--on-lime)}
+
+  /* ---------- Estructura: barra lateral + contenido ---------- */
+  .app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+  aside{background:var(--side);border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:28px;position:sticky;top:0;height:100vh}
+  .brand{display:flex;align-items:center;gap:10px;padding:0 6px}
+  .logo{width:40px;height:40px;background:var(--lime);color:var(--on-lime);font-family:var(--display);font-size:30px;display:grid;place-items:center;transform:skewX(-8deg)}
+  .brand b{font-family:var(--display);font-size:26px;letter-spacing:1px;line-height:.9;display:block}
+  .brand small{color:var(--muted);font-size:11px;letter-spacing:.5px}
+  nav{display:flex;flex-direction:column;gap:4px}
+  nav button{display:flex;align-items:center;gap:12px;background:none;border:0;color:var(--muted);font:600 14px var(--body);padding:11px 12px;border-radius:8px;cursor:pointer;text-align:left;position:relative}
+  nav button svg{width:20px;height:20px;flex:none}
+  nav button:hover{color:var(--ink);background:var(--panel)}
+  nav button.on{color:var(--on-lime);background:var(--lime)}
+  nav .count{margin-left:auto;background:var(--orange);color:#fff;font-size:11px;padding:1px 7px;border-radius:99px}
+  nav button.on .count{background:var(--on-lime);color:var(--lime)}
+  aside .foot{margin-top:auto;color:var(--dim);font-size:11px;padding:0 6px;line-height:1.5}
+  aside .foot button{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
+
+  main{padding:28px 32px 60px;max-width:1200px;width:100%}
+  .head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+  .head h1{font-family:var(--display);font-weight:400;font-size:56px;line-height:.85;margin:0;letter-spacing:1px}
+  .head .date{color:var(--muted);font-size:14px;margin-top:6px}
+  h3{font-family:var(--display);font-weight:400;font-size:24px;letter-spacing:.8px;margin:0 0 14px;display:flex;align-items:center;gap:10px}
+  h3 .n{font-family:var(--body);font-size:12px;color:var(--muted);font-weight:600;letter-spacing:0}
+
+  /* ---------- Marcador (indicadores) ---------- */
+  .score{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:24px}
+  .score > div{background:var(--panel);padding:18px 20px 16px}
+  .score .lbl{color:var(--muted);font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase}
+  .score .val{font-family:var(--display);font-size:62px;line-height:1;margin:8px 0 4px;color:var(--lime);font-variant-numeric:tabular-nums}
+  .score .val.warn{color:var(--orange)}
+  .score .val.white{color:var(--ink)}
+  .score .sub{color:var(--muted);font-size:12px}
+  .up{color:var(--lime);font-weight:700}
+  .down{color:var(--orange);font-weight:700}
+
+  .grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+
+  /* ---------- Agenda de hoy ---------- */
+  .slot{display:grid;grid-template-columns:64px 40px 1fr auto;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .slot:last-child{border-bottom:0}
+  .slot .hora{font-family:var(--display);font-size:26px;color:var(--muted);letter-spacing:.5px}
+  .slot.next .hora{color:var(--lime)}
+  .slot.done{opacity:.45}
+  .slot .who{font-weight:600;cursor:pointer}
+  .slot .who:hover{color:var(--lime)}
+  .slot .meta{color:var(--muted);font-size:12px;margin-top:3px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .nowtag{font-size:10px;font-weight:800;letter-spacing:1px;color:var(--on-lime);background:var(--lime);padding:2px 6px;border-radius:4px}
+
+  /* ---------- Avatares ---------- */
+  .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none;color:#121212}
+  .av.sm{width:32px;height:32px;font-size:12px}
+  .av.lg{width:58px;height:58px;font-size:20px}
+
+  /* ---------- Bono como tarjeta de sellos ---------- */
+  .stamps{display:inline-flex;gap:3px;vertical-align:middle;flex-wrap:wrap;max-width:200px}
+  .stamps i{width:9px;height:9px;border-radius:2px;background:var(--lime)}
+  .stamps i.used{background:transparent;outline:1px solid var(--dim);outline-offset:-1px}
+  .stamps.big i{width:20px;height:20px;border-radius:4px}
+  .stamps.empty i{background:transparent;outline-color:var(--orange)}
+
+  /* ---------- Botones y campos ---------- */
+  button.btn{font:600 13px var(--body);padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;white-space:nowrap}
+  button.btn:hover{border-color:var(--muted)}
+  button.pri{background:var(--lime);border-color:var(--lime);color:var(--on-lime)}
+  button.pri:hover{filter:brightness(1.08);border-color:var(--lime)}
+  button.ghost{background:transparent}
+  button.sm{padding:5px 10px;font-size:12px}
+  button.ok{background:transparent;border-color:transparent;color:var(--lime);cursor:default}
+  input,select,textarea{font:14px var(--body);padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--lime);outline-offset:-1px;border-color:transparent}
+  input::placeholder,textarea::placeholder{color:var(--dim)}
+  input[type=date]{color-scheme:dark}
+  .toolbar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+  input[type=search]{flex:1;min-width:220px}
+
+  /* ---------- Etiquetas ---------- */
+  .badge{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;white-space:nowrap}
+  .b-activo{background:var(--lime-soft);color:var(--lime)}
+  .b-riesgo{background:var(--orange-soft);color:var(--orange)}
+  .b-pausa{background:var(--panel2);color:var(--muted)}
+  .b-perdido{background:var(--red-soft);color:var(--red)}
+  .b-renovar{background:var(--blue-soft);color:var(--blue)}
+  .b-recuperar{background:var(--orange-soft);color:var(--orange)}
+  .b-seguimiento{background:var(--lime-soft);color:var(--lime)}
+  .b-manual{background:var(--panel2);color:var(--muted)}
+  .pulse::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.7)}}
+  @media (prefers-reduced-motion:reduce){.pulse::before{animation:none}}
+
+  /* ---------- Listas de tareas ---------- */
+  .list{list-style:none;margin:0;padding:0}
+  .list li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .list li:last-child{border-bottom:0}
+  .list .grow{flex:1;min-width:0}
+  .list .who{font-weight:600;cursor:pointer}
+  .list .who:hover{color:var(--lime)}
+  .list .txt{color:var(--muted);font-size:12.5px;margin-top:2px}
+  .late{color:var(--orange);font-weight:700}
+  .empty{color:var(--muted);padding:14px 0}
+  .link{background:none;border:0;color:var(--lime);font:600 13px var(--body);cursor:pointer;padding:12px 0 0}
+
+  /* ---------- Tabla de clientes ---------- */
+  .table{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:1px;text-transform:uppercase;background:var(--thead)}
+  tbody tr{cursor:pointer}
+  tbody tr:hover{background:var(--panel2)}
+  tbody tr:last-child td{border-bottom:0}
+  td .s{color:var(--muted);font-size:12px;margin-top:2px}
+  .cli{display:flex;align-items:center;gap:12px}
+  .muted{color:var(--muted);font-size:12px}
+
+  /* ---------- Ficha (diálogo) ---------- */
+  dialog{border:1px solid var(--line);border-radius:16px;padding:0;width:min(800px,94vw);max-height:90vh;background:var(--panel);color:var(--ink)}
+  dialog::backdrop{background:rgba(0,0,0,.7)}
+  .dh{display:flex;align-items:center;gap:14px;padding:20px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:1}
+  .dh h2{margin:0;font-family:var(--display);font-weight:400;font-size:34px;letter-spacing:.8px;line-height:1}
+  .dh .grow{flex:1}
+  .db{padding:20px 24px 26px}
+  .info{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px 22px;margin-bottom:20px}
+  .info div span{display:block;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:3px}
+  .box{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .hist li .fecha{width:100px;font-size:12px;color:var(--muted)}
+  .hist li .imp{font-family:var(--display);font-size:20px;color:var(--lime)}
+  form.f{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  form.f label{display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+  form.f .full{grid-column:1/-1}
+  .hidden{display:none !important}
+
+  /* ---------- Progreso (marcas) ---------- */
+  .marcas{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:12px}
+  .marca{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 14px 8px}
+  .marca .ej{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+  .marca .v{font-family:var(--display);font-size:34px;line-height:1;margin:6px 0 2px}
+  .marca .d{font-size:12px;color:var(--muted)}
+  .marca svg{width:100%;height:auto;display:block;margin-top:8px;overflow:visible}
+  .marca svg circle{cursor:default}
+  .marca svg circle:hover{r:6}
+  .marca .ejes{display:flex;justify-content:space-between;font-size:11px;color:var(--dim)}
+
+  /* ---------- Embudo de interesados ---------- */
+  .score.s3{grid-template-columns:repeat(3,1fr)}
+  .kanban{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:14px;align-items:start}
+  .col{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;min-height:200px;transition:border-color .15s}
+  .col.over{border-color:var(--lime);background:#1f2414}
+  .col-h{display:flex;align-items:center;gap:8px;margin-bottom:12px;padding-bottom:10px;border-bottom:3px solid var(--c)}
+  .col-h b{font-family:var(--display);font-weight:400;font-size:22px;letter-spacing:.8px}
+  .col-h span{margin-left:auto;background:var(--panel2);color:var(--muted);font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px}
+  .lead{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;cursor:grab}
+  .lead:active{cursor:grabbing}
+  .lead.drag{opacity:.4}
+  .lead .top{display:flex;gap:10px;align-items:center}
+  .lead .nm{font-weight:600;font-size:14px}
+  .lead .meta2{color:var(--muted);font-size:12px;margin-top:2px}
+  .lead .nota{color:var(--muted);font-size:12px;margin:8px 0 0;line-height:1.4}
+  .lead .acc{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .lead .acc .btn{padding:5px 9px;font-size:12px}
+  .canal{display:grid;grid-template-columns:110px 1fr 60px;gap:10px;align-items:center;font-size:13px;margin:8px 0}
+  .canal .barra{height:10px;background:var(--panel2);border-radius:99px;overflow:hidden}
+  .canal .barra i{display:block;height:100%;background:var(--lime);border-radius:99px}
+  @media (max-width:900px){ .kanban{grid-template-columns:repeat(4,78vw);overflow-x:auto;padding-bottom:8px} .score.s3{grid-template-columns:1fr 1fr} }
+
+  /* ---------- WhatsApp ---------- */
+  button.wa{background:transparent;border-color:rgba(37,211,102,.45);color:#25d366;display:inline-flex;align-items:center;gap:6px}
+  button.wa:hover{background:rgba(37,211,102,.12);border-color:#25d366}
+  button.wa svg{width:15px;height:15px}
+  button.wa-solid{background:#25d366;border-color:#25d366;color:#0b2e17;display:inline-flex;align-items:center;gap:8px}
+  button.wa-solid svg{width:16px;height:16px}
+  .chat{background:#0b141a;border-radius:12px;padding:18px;margin:14px 0}
+  .bubble{background:#005c4b;color:#e9edef;border-radius:10px 10px 2px 10px;padding:10px 12px;max-width:88%;margin-left:auto;font-size:14px;line-height:1.45;white-space:pre-wrap}
+  .bubble small{display:block;text-align:right;color:#8fbcb0;font-size:11px;margin-top:4px}
+  #wa-texto{width:100%;min-height:110px;resize:vertical;line-height:1.45}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{background:var(--panel2);border:1px solid var(--line);color:var(--muted);font:600 12px var(--body);padding:6px 11px;border-radius:99px;cursor:pointer}
+  .chip.on{background:var(--lime);border-color:var(--lime);color:var(--on-lime)}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--lime);color:var(--on-lime);font-weight:700;padding:10px 18px;border-radius:99px;z-index:100;font-size:13px}
+
+  /* ---------- Móvil: barra inferior tipo app ---------- */
+  @media (max-width:900px){
+    .app{grid-template-columns:1fr}
+    aside{position:fixed;bottom:0;top:auto;left:0;right:0;height:auto;flex-direction:row;padding:6px;z-index:5;border-right:0;border-top:1px solid var(--line)}
+    aside .brand, aside .foot{display:none}
+    nav{flex-direction:row;width:100%;justify-content:space-around}
+    nav button{flex-direction:column;gap:4px;font-size:11px;padding:8px 10px}
+    nav .count{position:absolute;top:2px;right:6px;margin:0}
+    main{padding:20px 16px 100px}
+    .head h1{font-size:44px}
+    .score{grid-template-columns:repeat(2,1fr)}
+    .score .val{font-size:46px}
+    .grid2{grid-template-columns:1fr}
+    .hide-m{display:none}
+    form.f{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">
+      <div class="logo">R</div>
+      <div><b>RAW TRAINING</b><small>Marta Gil · Entrenadora personal</small></div>
+    </div>
+    <nav>
+      <button data-v="hoy" class="on">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6M12 2v3"/></svg>Hoy</button>
+      <button data-v="clientes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 4a4 4 0 0 1 0 8M22 21v-1a6 6 0 0 0-4-5.6"/></svg>Clientes</button>
+      <button data-v="embudo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg>Embudo</button>
+      <button data-v="tareas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Tareas<span class="count" id="nav-count"></span></button>
+    </nav>
+    <div class="foot">Datos 100 % ficticios.<br>Los cambios se guardan en este navegador.<br><button id="btn-reset">Restaurar datos de ejemplo</button></div>
+  </aside>
+
+  <main>
+    <!-- HOY -->
+    <section id="v-hoy">
+      <div class="head"><div><h1>HOY</h1><div class="date" id="hoy-fecha"></div></div></div>
+      <div class="score" id="kpis"></div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Agenda de hoy <span class="n" id="agenda-n"></span></h3>
+          <div id="agenda"></div>
+        </div>
+        <div class="card">
+          <h3>Qué hay que hacer <span class="n" id="urg-n"></span></h3>
+          <ul class="list" id="hoy-tareas"></ul>
+          <button class="link" data-goto="tareas">Ver todas las tareas →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLIENTES -->
+    <section id="v-clientes" class="hidden">
+      <div class="head"><div><h1>CLIENTES</h1><div class="date" id="contador"></div></div>
+        <button class="btn pri" id="btn-nuevo">+ Nuevo cliente</button></div>
+      <div class="toolbar">
+        <input type="search" id="buscar" placeholder="Buscar por nombre, teléfono, email, objetivo o nota…">
+        <select id="filtro-estado">
+          <option value="">Todos los estados</option>
+          <option value="activo">Activos</option>
+          <option value="riesgo">En riesgo (+21 días sin venir)</option>
+          <option value="pausa">En pausa</option>
+          <option value="perdido">Perdidos</option>
+        </select>
+      </div>
+      <div class="table"><table>
+        <thead><tr><th>Cliente</th><th class="hide-m">Teléfono</th><th>Bono</th><th class="hide-m">Última sesión</th><th>Estado</th></tr></thead>
+        <tbody id="tabla-clientes"></tbody>
+      </table></div>
+    </section>
+
+    <!-- EMBUDO -->
+    <section id="v-embudo" class="hidden">
+      <div class="head"><div><h1>EMBUDO</h1><div class="date">De interesado a cliente: quién llega, quién se apunta y por qué se pierden</div></div>
+        <button class="btn pri" id="btn-lead">+ Nuevo interesado</button></div>
+      <div class="score s3" id="kpis-embudo"></div>
+      <div class="kanban" id="kanban"></div>
+      <div class="card" style="margin-top:20px">
+        <h3>Conversión por canal <span class="n">de los interesados ya cerrados, cuántos se apuntan</span></h3>
+        <div id="canales"></div>
+      </div>
+      <p class="muted" style="margin-top:14px">Arrastra las tarjetas entre columnas o usa los botones. Al pasar un interesado a <b>Cliente</b> se crea su ficha automáticamente.</p>
+    </section>
+
+    <!-- TAREAS -->
+    <section id="v-tareas" class="hidden">
+      <div class="head"><div><h1>TAREAS</h1><div class="date">Lo que hay que hacer para no perder clientes</div></div></div>
+      <div class="toolbar">
+        <select id="filtro-tarea">
+          <option value="">Todos los tipos</option>
+          <option value="Renovar">Renovar bono</option>
+          <option value="Recuperar">Recuperar cliente</option>
+          <option value="Seguimiento">Seguimiento cliente nuevo</option>
+          <option value="Manual">Tareas manuales</option>
+        </select>
+      </div>
+      <div class="card"><ul class="list" id="lista-tareas"></ul></div>
+      <p class="muted" style="margin-top:14px">Las tareas de <b>Renovar</b>, <b>Recuperar</b> y <b>Seguimiento</b> las genera el CRM automáticamente a partir de los bonos y las visitas. Las <b>manuales</b> se crean desde la ficha del cliente.</p>
+    </section>
+  </main>
+</div>
+
+<dialog id="dlg-ficha"></dialog>
+<dialog id="dlg-form"></dialog>
+<dialog id="dlg-wa"></dialog>
+
+<script>
+/* =========================================================
+   Utilidades de fecha (todas las fechas son 'AAAA-MM-DD')
+   ========================================================= */
+const HOY = new Date(); HOY.setHours(0,0,0,0);
+const iso = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const sumarDias = (s, n) => { const d = parse(s); d.setDate(d.getDate()+n); return iso(d); };
+const HOY_ISO = iso(HOY);
+const hace = n => sumarDias(HOY_ISO, -n);
+const diasDesde = s => Math.round((HOY - parse(s)) / 86400000);
+const fmtFecha = s => parse(s).toLocaleDateString('es-ES', {day:'numeric', month:'short', year:'numeric'});
+const fmtEur = n => n.toLocaleString('es-ES', {style:'currency', currency:'EUR', maximumFractionDigits:0});
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const haceTxt = n => n === 0 ? 'hoy' : n === 1 ? 'ayer' : `hace ${n} días`;
+const sinAcentos = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+/* =========================================================
+   Catálogo del negocio
+   ========================================================= */
+const BONOS = {
+  4:  { precio: 140, validez: 30 },
+  8:  { precio: 260, validez: 60 },
+  12: { precio: 360, validez: 90 },
+};
+const ORIGENES  = ['Instagram','Web','Recomendación','Google'];
+const OBJETIVOS = ['Perder peso','Ganar fuerza','Tonificar','Readaptación lesión','Preparar oposiciones','Correr maratón','Postparto','Salud y movilidad'];
+const DIAS_RIESGO = 21;
+const HORAS = ['07:30','09:00','10:30','12:00','16:30','18:00','19:00','20:30'];
+const AVATAR_COLORES = ['#c6ff00','#5cc8ff','#ff6b1a','#b69cff','#ffd23f','#4ef0b4','#ff7eb6','#e8e8e8'];
+
+/* =========================================================
+   24 clientes ficticios. Las fechas son RELATIVAS a hoy
+   (días atrás) para que el CRM siempre parezca "vivo".
+   [nombre, origen, objetivo, altaHaceDias, ultimaSesionHaceDias,
+    cadaCuantosDias, bono, sesionesRestantes, estado, nota]
+   ========================================================= */
+const SEMILLA = [
+  ['Lucía Fernández Ruiz',    'Instagram',     'Perder peso',          300,  2, 4,  8, 5, 'activo',  ''],
+  ['Javier Moreno Gil',       'Recomendación', 'Ganar fuerza',         420,  1, 3, 12, 1, 'activo',  'Prefiere sesiones a primera hora'],
+  ['Carmen Navarro Díaz',     'Web',           'Readaptación lesión',  120,  5, 7,  4, 0, 'activo',  'Operada de LCA rodilla derecha'],
+  ['Pablo Jiménez Ortega',    'Google',        'Preparar oposiciones',  90,  3, 3, 12, 7, 'activo',  'Oposiciones a bombero en marzo'],
+  ['Elena Romero Castillo',   'Instagram',     'Tonificar',            200, 26, 7,  8, 3, 'activo',  ''],
+  ['Sergio Alonso Vega',      'Recomendación', 'Ganar fuerza',         500,  4, 4, 12, 2, 'activo',  ''],
+  ['Marta Gutiérrez León',    'Web',           'Perder peso',           60,  2, 5,  8, 6, 'activo',  ''],
+  ['David Torres Molina',     'Instagram',     'Correr maratón',       150, 34, 7,  8, 2, 'activo',  'Maratón de Valencia en diciembre'],
+  ['Ana Ramírez Serrano',     'Recomendación', 'Salud y movilidad',    700,  6, 7,  4, 1, 'activo',  '68 años, trabajar equilibrio'],
+  ['Raúl Domínguez Prieto',   'Google',        'Perder peso',          250, 70, 7,  8, 0, 'perdido', 'Dejó de contestar en verano'],
+  ['Laura Vázquez Herrera',   'Instagram',     'Postparto',             45,  3, 4,  8, 4, 'activo',  'Bebé de 6 meses, horario de mañanas'],
+  ['Miguel Ángel Ruiz Campos','Web',           'Ganar fuerza',         380, 95, 5, 12, 0, 'perdido', 'Se apuntó a un gimnasio low cost'],
+  ['Cristina Blanco Méndez',  'Recomendación', 'Tonificar',            110,  1, 3, 12, 9, 'activo',  ''],
+  ['Adrián Castro Peña',      'Instagram',     'Preparar oposiciones',  10,  3, 3,  8, 6, 'activo',  'Cliente nuevo'],
+  ['Isabel Ortiz Rubio',      'Google',        'Salud y movilidad',    330, 12, 7,  4, 2, 'pausa',   'De viaje por trabajo hasta enero'],
+  ['Hugo Sanz Marín',         'Recomendación', 'Ganar fuerza',           8,  1, 3, 12,10, 'activo',  'Cliente nuevo, viene por Sergio Alonso'],
+  ['Paula Iglesias Nieto',    'Instagram',     'Perder peso',          180, 23, 5,  8, 3, 'activo',  ''],
+  ['Fernando Medina Rojas',   'Web',           'Readaptación lesión',   75,  2, 4,  8, 1, 'activo',  'Hernia discal L5, evitar cargas axiales'],
+  ['Nuria Garrido Cano',      'Recomendación', 'Tonificar',            600, 50, 7,  4, 0, 'perdido', ''],
+  ['Óscar Santos Lozano',     'Google',        'Correr maratón',       140,  4, 4,  8, 4, 'activo',  ''],
+  ['Sara Cortés Guerrero',    'Instagram',     'Postparto',             95,  2, 5,  4, 2, 'activo',  ''],
+  ['Iván Delgado Reyes',      'Web',           'Perder peso',          220,  8, 7,  8, 4, 'activo',  ''],
+  ['Beatriz Morales Pascual', 'Recomendación', 'Salud y movilidad',    400,  3, 7,  4, 3, 'activo',  ''],
+  ['Tomás Herrero Fuentes',   'Instagram',     'Ganar fuerza',         130, 18, 6, 12, 5, 'activo',  ''],
+];
+
+/* Ejercicios que se miden. menos:true = cuanto más bajo, mejor (tiempos, peso corporal) */
+const EJERCICIOS = {
+  'Sentadilla':             { u:'kg' },
+  'Peso muerto':            { u:'kg' },
+  'Press banca':            { u:'kg' },
+  'Peso corporal':          { u:'kg', menos:true },
+  'Plancha':                { u:'s' },
+  'Dominadas':              { u:'reps' },
+  'Burpees en 1 min':       { u:'reps' },
+  'Puente glúteo 1 pierna': { u:'reps' },
+  'Levantarse silla 30 s':  { u:'reps' },
+  '1000 m carrera':         { u:'tiempo', menos:true },
+  '5 km carrera':           { u:'tiempo', menos:true },
+};
+const POR_OBJETIVO = {
+  'Ganar fuerza':         ['Sentadilla','Peso muerto','Press banca'],
+  'Perder peso':          ['Peso corporal','Burpees en 1 min'],
+  'Tonificar':            ['Plancha','Sentadilla'],
+  'Readaptación lesión':  ['Puente glúteo 1 pierna','Sentadilla'],
+  'Preparar oposiciones': ['Dominadas','1000 m carrera'],
+  'Correr maratón':       ['5 km carrera'],
+  'Postparto':            ['Plancha','Puente glúteo 1 pierna'],
+  'Salud y movilidad':    ['Levantarse silla 30 s','Plancha'],
+};
+/* Valor inicial y mejora por cada medición (cada ~4 semanas) */
+const BASE_MARCA = {
+  'Sentadilla':[50,5], 'Peso muerto':[60,6], 'Press banca':[35,2.5], 'Peso corporal':[84,-1.2],
+  'Plancha':[40,12], 'Dominadas':[3,1.5], 'Burpees en 1 min':[12,2], 'Puente glúteo 1 pierna':[8,2],
+  'Levantarse silla 30 s':[10,1.5], '1000 m carrera':[275,-7], '5 km carrera':[1680,-35],
+};
+
+/* Interesados (leads) que llegan por Instagram, la web, Google o recomendación.
+   [nombre, origen, objetivo, etapa, diasDesdeEntrada, nota, clienteId (si ya se convirtió)] */
+const LEADS_SEMILLA = [
+  ['Rocío Peña Lara',       'Instagram',     'Tonificar',            'interesado',  1, 'Preguntó precios por DM tras ver un reel'],
+  ['Marcos Vidal Sáez',     'Web',           'Perder peso',          'interesado',  3, 'Rellenó el formulario de la web, quiere empezar en enero'],
+  ['Alba Crespo Moya',      'Google',        'Correr maratón',       'interesado',  6, 'Busca plan para su primera media maratón'],
+  ['Diego Fuentes Calvo',   'Recomendación', 'Ganar fuerza',         'prueba',      4, 'Amigo de Javier Moreno. Clase de prueba el jueves'],
+  ['Irene Soler Bravo',     'Instagram',     'Postparto',            'prueba',      2, 'Clase de prueba mañana a las 10:30'],
+  ['Adrián Castro Peña',    'Instagram',     'Preparar oposiciones', 'cliente',    14, 'Vio un vídeo de preparación física para oposiciones', 14],
+  ['Hugo Sanz Marín',       'Recomendación', 'Ganar fuerza',         'cliente',    10, 'Viene recomendado por Sergio Alonso', 16],
+  ['Laura Vázquez Herrera', 'Instagram',     'Postparto',            'cliente',    50, 'Escribió por Instagram tras dar a luz', 11],
+  ['Jorge Lozano Ibáñez',   'Google',        'Perder peso',          'perdido',    20, 'Motivo: le pareció caro. Prefirió un gimnasio low cost'],
+  ['Nerea Campos Vela',     'Instagram',     'Tonificar',            'perdido',    35, 'Motivo: el horario no le encajaba (solo podía a las 14:00)'],
+  ['Álvaro Rey Benítez',    'Web',           'Ganar fuerza',         'perdido',    60, 'Motivo: no contestó después de la clase de prueba'],
+];
+const ETAPAS = [
+  { id:'interesado', nombre:'Interesado',     color:'var(--blue)' },
+  { id:'prueba',     nombre:'Clase de prueba', color:'var(--lime)' },
+  { id:'cliente',    nombre:'Cliente ✓',       color:'#4ef0b4' },
+  { id:'perdido',    nombre:'Perdido ✗',       color:'var(--red)' },
+];
+
+const TAREAS_SEMILLA = [
+  { clienteId: 11, dias: -2, texto: 'Enviarle pautas de ejercicios de suelo pélvico' },
+  { clienteId:  8, dias:  1, texto: 'Preguntar cómo va la preparación del maratón' },
+  { clienteId: 15, dias:  5, texto: 'Confirmar fecha de vuelta y reservar horario' },
+];
+
+function crearDatosEjemplo(){
+  const clientes = [], actividades = [];
+  let aid = 1;
+  const act = (clienteId, fecha, tipo, importe, nota) => actividades.push({ id: aid++, clienteId, fecha, tipo, importe, nota });
+
+  SEMILLA.forEach((s, i) => {
+    const [nombre, origen, objetivo, alta, ultima, frec, B, r0, estado, nota] = s;
+    const id = i + 1;
+    const ses = [];
+    for (let d = ultima; d <= alta; d += frec) ses.unshift(d);
+    const usadas = Math.min(B - r0, ses.length);
+    const inicioActual = ses.length - usadas;
+    const compraActual = usadas > 0 ? ses[inicioActual] : ultima;
+    const compras = [compraActual];
+    for (let j = inicioActual - B; j > -B; j -= B) compras.push(ses[Math.max(j, 0)]);
+
+    act(id, hace(alta), 'whatsapp', 0, `Primer contacto vía ${origen}`);
+    compras.reverse().forEach(d => act(id, hace(d), 'venta', BONOS[B].precio, `Bono ${B} sesiones`));
+    ses.forEach(d => act(id, hace(d), 'sesion', 0, 'Sesión de entrenamiento'));
+    if (estado === 'perdido') act(id, hace(Math.max(ultima - 20, 1)), 'llamada', 0, 'Llamada de recuperación: no contesta');
+
+    const first = nombre.split(' ')[0], last = nombre.split(' ').slice(-2, -1)[0];
+    const email = sinAcentos(first + '.' + last) + '@example.com';
+    const n = String(10000000 + (id * 7919 * 131) % 89999999);
+    const tel = `6${n.slice(0,2)} ${n.slice(2,5)} ${n.slice(5,8)}`;
+
+    clientes.push({
+      id, nombre, telefono: tel, email, origen, objetivo, nota, estado,
+      alta: hace(alta),
+      bono: { sesiones: B, restantes: B - usadas, compra: hace(compraActual), caduca: sumarDias(hace(compraActual), BONOS[B].validez) },
+    });
+  });
+
+  // Marcas de progreso: una medición cada ~4 semanas (máx. 6) durante el tiempo como cliente
+  const marcas = []; let mid = 1;
+  SEMILLA.forEach((s, i) => {
+    const id = i + 1, [, , objetivo, alta, ultima] = s;
+    const n = Math.min(6, Math.floor((alta - ultima) / 28) + 1);
+    const factor = 0.85 + (id % 5) * 0.08;
+    (POR_OBJETIVO[objetivo] || []).forEach(ej => {
+      const [base, paso] = BASE_MARCA[ej], u = EJERCICIOS[ej].u;
+      for (let k = 0; k < n; k++) {
+        const ruido = ((id * 7 + k * 13) % 5 - 2) * 0.15;         // pequeña variación para que no sea una recta perfecta
+        const f = u === 'tiempo' ? 2 - factor : factor;              // en tiempos, más factor = más lento
+        let v = base * f + paso * (k + ruido);
+        v = u === 'kg' ? Math.round(v * 2) / 2 : Math.round(v);
+        marcas.push({ id: mid++, clienteId: id, ejercicio: ej, fecha: hace(ultima + (n - 1 - k) * 28), valor: v });
+      }
+    });
+  });
+
+  const tareas = TAREAS_SEMILLA.map((t, i) => ({ id: i + 1, clienteId: t.clienteId, fecha: sumarDias(HOY_ISO, t.dias), texto: t.texto, hecha: false }));
+  const leads = LEADS_SEMILLA.map(([nombre, origen, objetivo, etapa, dias, nota, clienteId], i) => {
+    const n = String(10000000 + ((i + 40) * 7919 * 131) % 89999999);
+    return { id: i + 1, nombre, telefono: `6${n.slice(0,2)} ${n.slice(2,5)} ${n.slice(5,8)}`, origen, objetivo, etapa, fecha: hace(dias), cambio: hace(Math.max(0, dias - 3)), nota, clienteId: clienteId || null };
+  });
+  return { version: 4, clientes, actividades, tareas, hechas: {}, agenda: {}, marcas, leads };
+}
+
+/* =========================================================
+   Almacenamiento
+   ========================================================= */
+const CLAVE = 'raw-training-crm-v4';
+let DB;
+function cargar(){
+  try { DB = JSON.parse(localStorage.getItem(CLAVE)); } catch(e) { DB = null; }
+  if (!DB || !DB.clientes) { DB = crearDatosEjemplo(); guardar(); }
+  DB.agenda = DB.agenda || {};
+  DB.marcas = DB.marcas || [];
+  DB.leads = DB.leads || [];
+}
+function guardar(){ localStorage.setItem(CLAVE, JSON.stringify(DB)); }
+const cliente = id => DB.clientes.find(c => c.id === id);
+const nextId = arr => arr.reduce((m, x) => Math.max(m, x.id), 0) + 1;
+
+/* =========================================================
+   Lógica de negocio
+   ========================================================= */
+function ultimaSesion(id){
+  let u = null;
+  for (const a of DB.actividades) if (a.clienteId === id && a.tipo === 'sesion' && (!u || a.fecha > u)) u = a.fecha;
+  return u;
+}
+function estadoVisible(c){
+  if (c.estado !== 'activo') return c.estado;
+  const u = ultimaSesion(c.id);
+  return (u && diasDesde(u) > DIAS_RIESGO) ? 'riesgo' : 'activo';
+}
+const ETIQUETA = { activo:'Activo', riesgo:'En riesgo', pausa:'En pausa', perdido:'Perdido' };
+const badge = e => `<span class="badge b-${e} ${e === 'riesgo' ? 'pulse' : ''}">${ETIQUETA[e]}</span>`;
+const iniciales = n => n.split(' ').filter(Boolean).slice(0, 2).map(p => p[0]).join('').toUpperCase();
+const avatar = (c, cls = '') => `<div class="av ${cls}" style="background:${AVATAR_COLORES[c.id % AVATAR_COLORES.length]}">${esc(iniciales(c.nombre))}</div>`;
+function sellos(b, big = false){
+  if (!b) return '<span class="muted">Sin bono</span>';
+  let h = '';
+  for (let i = 0; i < b.sesiones; i++) h += `<i class="${i < b.restantes ? '' : 'used'}"></i>`;
+  return `<span class="stamps ${big ? 'big' : ''} ${b.restantes === 0 ? 'empty' : ''}" title="${b.restantes} de ${b.sesiones} sesiones">${h}</span>`;
+}
+
+function tareasPendientes(){
+  const out = [];
+  for (const c of DB.clientes) {
+    if (c.estado !== 'activo') continue;
+    const b = c.bono;
+    if (b) {
+      const quedan = -diasDesde(b.caduca);
+      if (b.restantes <= 1 || quedan <= 7) {
+        const motivo = b.restantes === 0 ? 'Bono agotado' : quedan < 0 ? 'Bono caducado' : b.restantes === 1 ? 'Le queda 1 sesión' : `El bono caduca en ${quedan} días`;
+        out.push({ key:`ren-${c.id}-${b.compra}`, tipo:'Renovar', c, texto:`${motivo}. Ofrecer renovación.`, fecha: HOY_ISO, prio: 1 });
+      }
+    }
+    const u = ultimaSesion(c.id);
+    if (u && diasDesde(u) > DIAS_RIESGO)
+      out.push({ key:`rec-${c.id}-${u}`, tipo:'Recuperar', c, texto:`Lleva ${diasDesde(u)} días sin venir. Llamar.`, fecha: HOY_ISO, prio: 0 });
+    const dAlta = diasDesde(c.alta);
+    if (dAlta >= 7 && dAlta <= 30)
+      out.push({ key:`seg-${c.id}`, tipo:'Seguimiento', c, texto:'Cliente nuevo: preguntar qué tal su primera semana.', fecha: sumarDias(c.alta, 7), prio: 2 });
+  }
+  const auto = out.filter(t => !DB.hechas[t.key]);
+  const man = DB.tareas.filter(t => !t.hecha).map(t => ({ key:`man-${t.id}`, id:t.id, tipo:'Manual', c: cliente(t.clienteId), texto:t.texto, fecha:t.fecha, prio: 3 }));
+  return [...auto, ...man].sort((a, b) => a.fecha.localeCompare(b.fecha) || a.prio - b.prio);
+}
+
+function completarTarea(key){
+  const t = tareasPendientes().find(x => x.key === key);
+  if (!t) return;
+  if (t.tipo === 'Manual') DB.tareas.find(x => x.id === t.id).hecha = true;
+  else DB.hechas[key] = HOY_ISO;
+  DB.actividades.push({ id: nextId(DB.actividades), clienteId: t.c.id, fecha: HOY_ISO, tipo: 'tarea', importe: 0, nota: `Tarea hecha (${t.tipo}): ${t.texto}` });
+  guardar(); pintar();
+}
+
+/* Registra una sesión: descuenta del bono. Devuelve false si se cancela. */
+function registrarSesion(c){
+  if (!c.bono || c.bono.restantes <= 0) {
+    if (!confirm(`${c.nombre} no tiene sesiones disponibles en su bono. ¿Registrar la sesión igualmente (pendiente de cobro)?`)) return false;
+    DB.actividades.push({ id: nextId(DB.actividades), clienteId: c.id, fecha: HOY_ISO, tipo: 'sesion', importe: 0, nota: 'Sesión sin bono (pendiente de cobro)' });
+  } else {
+    c.bono.restantes--;
+    DB.actividades.push({ id: nextId(DB.actividades), clienteId: c.id, fecha: HOY_ISO, tipo: 'sesion', importe: 0, nota: 'Sesión de entrenamiento' });
+  }
+  if (c.estado !== 'activo') c.estado = 'activo';
+  return true;
+}
+
+/* Agenda de hoy: simula lo que vendría de Google Calendar.
+   Se genera una vez al día con clientes activos y se guarda. */
+function agendaHoy(){
+  if (!DB.agenda[HOY_ISO]) {
+    const doy = Math.floor((HOY - new Date(HOY.getFullYear(), 0, 0)) / 86400000);
+    const activos = DB.clientes.filter(c => estadoVisible(c) === 'activo');
+    let elegidos = activos.filter(c => (c.id + doy) % 3 === 0);
+    if (elegidos.length < 5) elegidos = elegidos.concat(activos.filter(c => !elegidos.includes(c))).slice(0, 5);
+    elegidos = elegidos.slice(0, 7);
+    const n = elegidos.length;
+    DB.agenda = { [HOY_ISO]: elegidos.map((c, i) => ({ clienteId: c.id, hora: HORAS[n > 1 ? Math.round(i * (HORAS.length - 1) / (n - 1)) : 0], hecho: false })) };
+    guardar();
+  }
+  return DB.agenda[HOY_ISO];
+}
+function checkIn(i){
+  const s = agendaHoy()[i], c = cliente(s.clienteId);
+  if (!c || s.hecho) return;
+  if (!registrarSesion(c)) return;
+  s.hecho = true;
+  guardar(); pintar();
+}
+
+/* =========================================================
+   Pintado de vistas
+   ========================================================= */
+const TIPO_ACT = { sesion:'Sesión', venta:'Venta', llamada:'Llamada', whatsapp:'WhatsApp', email:'Email', tarea:'Tarea', marca:'Marca' };
+
+function itemTarea(t){
+  const vence = t.fecha < HOY_ISO ? `<span class="late">vencida ${haceTxt(diasDesde(t.fecha))}</span>` : t.fecha === HOY_ISO ? 'hoy' : fmtFecha(t.fecha);
+  return `<li>
+    ${avatar(t.c, 'sm')}
+    <div class="grow"><div class="who" data-ficha="${t.c.id}">${esc(t.c.nombre)} <span class="badge b-${t.tipo.toLowerCase()}">${t.tipo}</span></div><div class="txt">${esc(t.texto)} · ${vence}</div></div>
+    <button class="btn sm wa" data-wa="${t.c.id}" data-tipo="${t.tipo}" data-key="${t.key}" title="Preparar mensaje de WhatsApp">${ICON_WA}<span class="hide-m">Mensaje</span></button>
+    <button class="btn sm ghost" data-hecha="${t.key}">Hecha</button>
+  </li>`;
+}
+
+/* =========================================================
+   Mensajes de WhatsApp preparados
+   (simula la integración con WhatsApp Business)
+   ========================================================= */
+const ICON_WA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>';
+
+const PLANTILLAS = {
+  Renovar: c => {
+    const b = c.bono, n = nombreCorto(c);
+    if (!b || b.restantes === 0) return `¡Hola ${n}! 💪 Ya has completado todas las sesiones de tu bono${b ? ' de ' + b.sesiones : ''}. ¿Te preparo uno nuevo para no perder el ritmo? El de 12 sesiones te sale a 30 € la sesión. ¡Dime y te reservo hora!`;
+    if (-diasDesde(b.caduca) < 0) return `¡Hola ${n}! Tu bono caducó el ${fmtFecha(b.caduca)} y te quedaban ${b.restantes} sesiones. Si renuevas esta semana te las sumo al bono nuevo 😉 ¿Te lo preparo?`;
+    if (b.restantes === 1) return `¡Hola ${n}! 💪 Te queda 1 sesión de tu bono de ${b.sesiones}. ¿Quieres que te prepare ya el siguiente para seguir sin parar? Así te guardo tus horarios de siempre.`;
+    return `¡Hola ${n}! Te escribo porque tu bono caduca el ${fmtFecha(b.caduca)} y aún te quedan ${b.restantes} sesiones. ¿Buscamos hueco esta semana para aprovecharlas?`;
+  },
+  Recuperar: c => {
+    const u = ultimaSesion(c.id);
+    return `¡Hola ${nombreCorto(c)}! Hace ${u ? diasDesde(u) : 'unos'} días que no te veo por aquí y se te echa de menos en los entrenos 😊 ¿Va todo bien? Si te encaja, te guardo hueco esta semana: tengo libre el martes a las 18:00 o el jueves a las 9:00.`;
+  },
+  Seguimiento: c => `¡Hola ${nombreCorto(c)}! ¿Qué tal tu primera semana? ¿Muchas agujetas? 😅 Cuéntame cómo te has sentido para ajustar el plan a tu objetivo (${c.objetivo.toLowerCase()}).`,
+  Recordatorio: (c, hora) => `¡Hola ${nombreCorto(c)}! Te recuerdo tu sesión de hoy a las ${hora || '—'}. Trae agua y ganas 💪 ¡Nos vemos!`,
+  Manual: (c, _h, texto) => `¡Hola ${nombreCorto(c)}! ${texto ? texto.charAt(0).toUpperCase() + texto.slice(1) + '.' : ''}`,
+  Libre: c => `¡Hola ${nombreCorto(c)}! `,
+};
+const ETIQ_PLANTILLA = { Renovar:'Renovar bono', Recuperar:'Recuperar', Seguimiento:'Seguimiento', Recordatorio:'Recordatorio cita', Libre:'Mensaje libre' };
+const nombreCorto = c => c.nombre.split(' ')[0];
+
+function toast(msg){
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 1800);
+}
+
+function abrirWhatsApp(clienteId, tipo = 'Libre', key = '', hora = ''){
+  const c = cliente(clienteId); if (!c) return;
+  const d = document.getElementById('dlg-wa');
+  const tarea = key ? tareasPendientes().find(t => t.key === key) : null;
+  const generar = tp => PLANTILLAS[tp](c, hora, tarea?.texto);
+  const tipos = ['Renovar','Recuperar','Seguimiento','Recordatorio','Libre'];
+  let actual = tipo;
+
+  d.innerHTML = `
+    <div class="dh">${avatar(c)}<div class="grow"><h2>WHATSAPP</h2><div class="muted" style="margin-top:4px">Para ${esc(c.nombre)} · ${esc(c.telefono)}</div></div>
+      <button class="btn sm" id="wa-cerrar" aria-label="Cerrar">✕</button></div>
+    <div class="db">
+      <div class="chips" id="wa-chips">${tipos.map(tp => `<button class="chip ${tp === actual ? 'on' : ''}" data-tp="${tp}">${ETIQ_PLANTILLA[tp]}</button>`).join('')}</div>
+      <div class="chat"><div class="bubble" id="wa-preview"></div></div>
+      <textarea id="wa-texto" aria-label="Texto del mensaje"></textarea>
+      <p class="muted" style="margin:8px 0 16px">Puedes editar el texto antes de enviarlo. Los teléfonos son ficticios: "Abrir WhatsApp" abre WhatsApp con el texto y eliges tú el chat.</p>
+      <div class="row" style="justify-content:flex-end">
+        <button class="btn" id="wa-copiar">Copiar texto</button>
+        <button class="btn wa-solid" id="wa-abrir">${ICON_WA}Abrir WhatsApp</button>
+        <button class="btn pri" id="wa-enviado">Marcar como enviado</button>
+      </div>
+    </div>`;
+
+  const ta = d.querySelector('#wa-texto'), pv = d.querySelector('#wa-preview');
+  const hora_ = new Date().toTimeString().slice(0, 5);
+  const refrescar = () => { pv.innerHTML = esc(ta.value) + `<small>${hora_} ✓✓</small>`; };
+  const poner = tp => {
+    actual = tp;
+    ta.value = (tp === 'Libre' && tipo === 'Manual') ? generar('Manual') : generar(tp);
+    d.querySelectorAll('.chip').forEach(ch => ch.classList.toggle('on', ch.dataset.tp === tp));
+    refrescar();
+  };
+  ta.oninput = refrescar;
+  d.querySelector('#wa-chips').onclick = e => { const ch = e.target.closest('[data-tp]'); if (ch) poner(ch.dataset.tp); };
+  poner(tipo === 'Manual' ? 'Libre' : tipo);
+
+  d.querySelector('#wa-cerrar').onclick = () => d.close();
+  d.querySelector('#wa-copiar').onclick = async () => {
+    try { await navigator.clipboard.writeText(ta.value); }
+    catch (e) { ta.select(); document.execCommand('copy'); }
+    toast('Texto copiado');
+  };
+  d.querySelector('#wa-abrir').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(ta.value), '_blank', 'noopener');
+  d.querySelector('#wa-enviado').onclick = () => {
+    const resumen = ta.value.length > 90 ? ta.value.slice(0, 90) + '…' : ta.value;
+    DB.actividades.push({ id: nextId(DB.actividades), clienteId: c.id, fecha: HOY_ISO, tipo: 'whatsapp', importe: 0, nota: `${ETIQ_PLANTILLA[actual]}: ${resumen}` });
+    d.close();
+    if (key && tareasPendientes().some(t => t.key === key)) completarTarea(key);
+    else { guardar(); pintar(); }
+    toast('WhatsApp registrado en el historial');
+  };
+  d.showModal();
+}
+
+function pintarHoy(){
+  const activos = DB.clientes.filter(c => c.estado === 'activo');
+  const riesgo = activos.filter(c => estadoVisible(c) === 'riesgo').length;
+  const perdidos = DB.clientes.filter(c => c.estado === 'perdido').length;
+  const mes = HOY_ISO.slice(0, 7);
+  const mesPrev = iso(new Date(HOY.getFullYear(), HOY.getMonth() - 1, 1)).slice(0, 7);
+  let ing = 0, ingPrev = 0;
+  for (const a of DB.actividades) { if (a.fecha.startsWith(mes)) ing += a.importe; else if (a.fecha.startsWith(mesPrev)) ingPrev += a.importe; }
+  const delta = ingPrev ? Math.round((ing - ingPrev) / ingPrev * 100) : 0;
+  const tareas = tareasPendientes();
+  const nombreMes = HOY.toLocaleDateString('es-ES', { month:'long' });
+
+  const fechaLarga = HOY.toLocaleDateString('es-ES', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+  document.getElementById('hoy-fecha').textContent = fechaLarga.charAt(0).toUpperCase() + fechaLarga.slice(1);
+  document.getElementById('kpis').innerHTML = `
+    <div><div class="lbl">Clientes activos</div><div class="val">${activos.length}</div><div class="sub">de ${DB.clientes.length} en total</div></div>
+    <div><div class="lbl">Ingresos de ${nombreMes}</div><div class="val white">${ing.toLocaleString('es-ES')} €</div>
+      <div class="sub"><span class="${delta >= 0 ? 'up' : 'down'}">${delta >= 0 ? '▲' : '▼'} ${Math.abs(delta)} %</span> vs. mes anterior</div></div>
+    <div><div class="lbl">No vuelven</div><div class="val warn">${riesgo}</div><div class="sub">+${DIAS_RIESGO} días sin venir · ${perdidos} perdidos</div></div>
+    <div><div class="lbl">Bonos por renovar</div><div class="val white">${tareas.filter(t => t.tipo === 'Renovar').length}</div><div class="sub">${tareas.length} tareas pendientes</div></div>`;
+
+  // Agenda
+  const ag = agendaHoy();
+  const ahora = new Date(), hm = String(ahora.getHours()).padStart(2,'0') + ':' + String(ahora.getMinutes()).padStart(2,'0');
+  const idxNext = ag.findIndex(s => !s.hecho && s.hora >= hm);
+  document.getElementById('agenda-n').textContent = `${ag.filter(s => s.hecho).length}/${ag.length} hechas`;
+  document.getElementById('agenda').innerHTML = ag.map((s, i) => {
+    const c = cliente(s.clienteId); if (!c) return '';
+    return `<div class="slot ${s.hecho ? 'done' : ''} ${i === idxNext ? 'next' : ''}">
+      <div class="hora">${s.hora}</div>
+      ${avatar(c)}
+      <div><div class="who" data-ficha="${c.id}">${esc(c.nombre)} ${i === idxNext ? '<span class="nowtag">SIGUIENTE</span>' : ''}</div>
+        <div class="meta">${esc(c.objetivo)} ${sellos(c.bono)}</div></div>
+      <div class="row" style="flex-wrap:nowrap">
+        ${s.hecho ? '' : `<button class="btn sm wa" data-wa="${c.id}" data-tipo="Recordatorio" data-hora="${s.hora}" title="Enviar recordatorio por WhatsApp" aria-label="Recordatorio por WhatsApp">${ICON_WA}</button>`}
+        ${s.hecho ? '<button class="btn sm ok">✓ Hecho</button>' : `<button class="btn sm pri" data-checkin="${i}">Check-in</button>`}
+      </div>
+    </div>`;
+  }).join('') || '<div class="empty">Hoy no hay sesiones.</div>';
+
+  document.getElementById('urg-n').textContent = `${tareas.length} pendientes`;
+  document.getElementById('hoy-tareas').innerHTML = tareas.slice(0, 6).map(itemTarea).join('') || '<li class="empty">Nada pendiente.</li>';
+  document.getElementById('nav-count').textContent = tareas.length || '';
+}
+
+function pintarClientes(){
+  const q = sinAcentos(document.getElementById('buscar').value.trim());
+  const fe = document.getElementById('filtro-estado').value;
+  const lista = DB.clientes
+    .filter(c => !q || sinAcentos([c.nombre, c.telefono, c.telefono.replace(/\s/g,''), c.email, c.objetivo, c.nota, c.origen].join(' ')).includes(q))
+    .filter(c => !fe || estadoVisible(c) === fe)
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+
+  document.getElementById('tabla-clientes').innerHTML = lista.map(c => {
+    const u = ultimaSesion(c.id), b = c.bono;
+    return `<tr data-ficha="${c.id}">
+      <td><div class="cli">${avatar(c, 'sm')}<div><b>${esc(c.nombre)}</b><div class="s">${esc(c.objetivo)} · ${esc(c.origen)}</div></div></div></td>
+      <td class="hide-m">${esc(c.telefono)}</td>
+      <td>${sellos(b)}${b ? `<div class="s">${b.restantes}/${b.sesiones} · caduca ${fmtFecha(b.caduca)}</div>` : ''}</td>
+      <td class="hide-m">${u ? haceTxt(diasDesde(u)) : '<span class="s">Nunca</span>'}</td>
+      <td>${badge(estadoVisible(c))}</td></tr>`;
+  }).join('') || '<tr><td colspan="5" class="empty">No hay clientes que coincidan.</td></tr>';
+  document.getElementById('contador').textContent = `${lista.length} de ${DB.clientes.length} clientes`;
+}
+
+function pintarTareas(){
+  const f = document.getElementById('filtro-tarea').value;
+  const lista = tareasPendientes().filter(t => !f || t.tipo === f);
+  document.getElementById('lista-tareas').innerHTML = lista.map(itemTarea).join('') || '<li class="empty">No hay tareas pendientes.</li>';
+}
+
+/* =========================================================
+   Embudo de interesados (leads)
+   ========================================================= */
+const lead = id => DB.leads.find(l => l.id === id);
+const avatarLead = l => `<div class="av sm" style="background:${AVATAR_COLORES[(l.id + 3) % AVATAR_COLORES.length]}">${esc(iniciales(l.nombre))}</div>`;
+
+function moverLead(id, etapa){
+  const l = lead(id); if (!l || l.etapa === etapa) return;
+  if (etapa === 'cliente') { convertirLead(l); return; }
+  if (etapa === 'perdido') {
+    const motivo = prompt(`¿Por qué no se apunta ${l.nombre}? (precio, horario, no contesta…)`, '');
+    if (motivo === null) return;
+    if (motivo.trim()) l.nota = `Motivo: ${motivo.trim()}`;
+  }
+  l.etapa = etapa; l.cambio = HOY_ISO;
+  guardar(); pintar();
+}
+
+/* Al pasar a "Cliente" se abre el alta con sus datos ya rellenos */
+function convertirLead(l){
+  if (l.clienteId && cliente(l.clienteId)) { abrirFicha(l.clienteId); return; }
+  abrirFormulario(null, { nombre: l.nombre, telefono: l.telefono, origen: l.origen, objetivo: l.objetivo, nota: l.nota }, cid => {
+    l.etapa = 'cliente'; l.cambio = HOY_ISO; l.clienteId = cid;
+  });
+}
+
+function pintarEmbudo(){
+  const L = DB.leads;
+  const abiertos = L.filter(l => l.etapa === 'interesado' || l.etapa === 'prueba').length;
+  const ganados = L.filter(l => l.etapa === 'cliente').length, perdidos = L.filter(l => l.etapa === 'perdido').length;
+  const conv = ganados + perdidos ? Math.round(ganados / (ganados + perdidos) * 100) : 0;
+
+  // Conversión por canal
+  const canales = ORIGENES.map(o => {
+    const g = L.filter(l => l.origen === o && l.etapa === 'cliente').length;
+    const p = L.filter(l => l.origen === o && l.etapa === 'perdido').length;
+    return { o, g, total: g + p, pct: g + p ? Math.round(g / (g + p) * 100) : 0 };
+  }).sort((a, b) => b.pct - a.pct || b.g - a.g);
+  const mejor = canales.find(c => c.total);
+
+  document.getElementById('kpis-embudo').innerHTML = `
+    <div><div class="lbl">En el embudo</div><div class="val">${abiertos}</div><div class="sub">interesados sin cerrar</div></div>
+    <div><div class="lbl">Tasa de conversión</div><div class="val white">${conv} %</div><div class="sub">${ganados} se apuntan · ${perdidos} se pierden</div></div>
+    <div><div class="lbl">Mejor canal</div><div class="val white" style="font-size:44px;margin-top:16px">${mejor ? esc(mejor.o) : '—'}</div><div class="sub">${mejor ? `${mejor.pct} % se apunta (${mejor.g} de ${mejor.total})` : 'Aún sin datos'}</div></div>`;
+
+  document.getElementById('kanban').innerHTML = ETAPAS.map(et => {
+    const items = L.filter(l => l.etapa === et.id).sort((a, b) => b.cambio.localeCompare(a.cambio));
+    return `<div class="col" data-etapa="${et.id}">
+      <div class="col-h" style="--c:${et.color}"><b>${et.nombre}</b><span>${items.length}</span></div>
+      ${items.map(l => {
+        const dias = diasDesde(l.cambio);
+        let acc = '';
+        if (et.id === 'interesado') acc = `<button class="btn pri" data-mover="${l.id}" data-a="prueba">Agendar prueba →</button><button class="btn ghost" data-mover="${l.id}" data-a="perdido">Perdido</button>`;
+        if (et.id === 'prueba') acc = `<button class="btn pri" data-mover="${l.id}" data-a="cliente">Se apunta ✓</button><button class="btn ghost" data-mover="${l.id}" data-a="perdido">No se apunta</button>`;
+        if (et.id === 'cliente') acc = l.clienteId && cliente(l.clienteId) ? `<button class="btn" data-ficha="${l.clienteId}">Ver ficha</button>` : '';
+        if (et.id === 'perdido') acc = `<button class="btn ghost" data-mover="${l.id}" data-a="interesado">Reactivar</button>`;
+        return `<div class="lead" draggable="true" data-lead="${l.id}">
+          <div class="top">${avatarLead(l)}<div><div class="nm">${esc(l.nombre)}</div><div class="meta2">${esc(l.origen)} · ${esc(l.objetivo)}</div></div></div>
+          ${l.nota ? `<p class="nota">${esc(l.nota)}</p>` : ''}
+          <div class="meta2" style="margin-top:6px">${et.id === 'cliente' || et.id === 'perdido' ? 'Cerrado' : 'En esta etapa'} ${haceTxt(dias)}</div>
+          ${acc ? `<div class="acc">${acc}</div>` : ''}
+        </div>`;
+      }).join('') || '<div class="empty" style="font-size:13px">Arrastra aquí</div>'}
+    </div>`;
+  }).join('');
+
+  document.getElementById('canales').innerHTML = canales.map(c => `
+    <div class="canal"><span>${esc(c.o)}</span><div class="barra"><i style="width:${c.pct}%"></i></div><b>${c.total ? c.pct + ' %' : '—'}</b></div>`).join('');
+}
+
+function nuevoLead(){
+  const d = document.getElementById('dlg-form');
+  const opt = arr => arr.map(x => `<option>${x}</option>`).join('');
+  d.innerHTML = `
+    <div class="dh"><div class="grow"><h2>NUEVO INTERESADO</h2></div><button class="btn sm" id="fl-cerrar" aria-label="Cerrar">✕</button></div>
+    <div class="db"><form class="f" id="fl">
+      <label class="full">Nombre *<input name="nombre" required placeholder="Rocío Peña Lara"></label>
+      <label>Teléfono<input name="telefono" placeholder="600 000 000"></label>
+      <label>¿Por dónde ha llegado?<select name="origen">${opt(ORIGENES)}</select></label>
+      <label class="full">Objetivo<select name="objetivo">${opt(OBJETIVOS)}</select></label>
+      <label class="full">Nota<textarea name="nota" rows="2" placeholder="Preguntó precios por Instagram"></textarea></label>
+      <div class="full row" style="justify-content:flex-end"><button type="button" class="btn" id="fl-cancel">Cancelar</button><button class="btn pri">Añadir al embudo</button></div>
+    </form></div>`;
+  d.querySelector('#fl-cerrar').onclick = d.querySelector('#fl-cancel').onclick = () => d.close();
+  d.querySelector('#fl').onsubmit = e => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target));
+    DB.leads.push({ id: nextId(DB.leads), nombre: f.nombre.trim(), telefono: f.telefono.trim(), origen: f.origen, objetivo: f.objetivo, etapa: 'interesado', fecha: HOY_ISO, cambio: HOY_ISO, nota: f.nota.trim(), clienteId: null });
+    guardar(); d.close(); pintar();
+  };
+  d.showModal();
+}
+
+/* Arrastrar y soltar entre columnas */
+let arrastrando = null;
+document.addEventListener('dragstart', e => { const c = e.target.closest?.('[data-lead]'); if (c) { arrastrando = Number(c.dataset.lead); c.classList.add('drag'); } });
+document.addEventListener('dragend', e => { document.querySelectorAll('.lead.drag, .col.over').forEach(x => x.classList.remove('drag', 'over')); });
+document.addEventListener('dragover', e => { const col = e.target.closest?.('.col'); if (col && arrastrando) { e.preventDefault(); document.querySelectorAll('.col.over').forEach(x => x !== col && x.classList.remove('over')); col.classList.add('over'); } });
+document.addEventListener('drop', e => { const col = e.target.closest?.('.col'); if (col && arrastrando) { e.preventDefault(); const id = arrastrando; arrastrando = null; col.classList.remove('over'); moverLead(id, col.dataset.etapa); } });
+
+function pintar(){
+  pintarHoy(); pintarClientes(); pintarTareas(); pintarEmbudo();
+  const d = document.getElementById('dlg-ficha');
+  if (d.open) abrirFicha(Number(d.dataset.id));
+}
+
+/* =========================================================
+   Progreso del cliente (marcas + mini gráfica)
+   ========================================================= */
+const fmtMarca = (v, u) => u === 'tiempo' ? `${Math.floor(v / 60)}:${String(Math.round(v % 60)).padStart(2, '0')}` : `${String(v).replace('.', ',')} ${u}`;
+function leerMarca(txt, u){
+  txt = String(txt).trim().replace(',', '.');
+  if (u === 'tiempo') {
+    const m = txt.match(/^(\d+):(\d{1,2})$/);
+    return m ? Number(m[1]) * 60 + Number(m[2]) : NaN;
+  }
+  return txt === '' ? NaN : Number(txt);
+}
+
+/* Mini gráfica. Si "menos es mejor", el eje se invierte para que ARRIBA = MEJOR siempre. */
+function graficaMarca(puntos, u, menos){
+  const W = 300, H = 84, px = 8, py = 10;
+  const vals = puntos.map(p => p.valor);
+  let min = Math.min(...vals), max = Math.max(...vals);
+  if (min === max) { min -= 1; max += 1; }
+  const x = i => puntos.length === 1 ? W / 2 : px + i * (W - 2 * px) / (puntos.length - 1);
+  const y = v => py + (menos ? v - min : max - v) * (H - 2 * py) / (max - min);
+  const linea = puntos.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.valor).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolución de ${puntos.length} mediciones">
+    <line x1="0" x2="${W}" y1="${H - 1}" y2="${H - 1}" stroke="var(--line)" stroke-width="1"/>
+    <path d="${linea}" fill="none" stroke="var(--lime)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+    ${puntos.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p.valor).toFixed(1)}" r="4" fill="var(--lime)" stroke="var(--bg)" stroke-width="2"><title>${fmtFecha(p.fecha)}: ${fmtMarca(p.valor, u)}</title></circle>`).join('')}
+  </svg>`;
+}
+
+function bloqueProgreso(c){
+  const mias = DB.marcas.filter(m => m.clienteId === c.id);
+  const ejercicios = [...new Set([...(POR_OBJETIVO[c.objetivo] || []), ...mias.map(m => m.ejercicio)])];
+  const tarjetas = ejercicios.map(ej => {
+    const pts = mias.filter(m => m.ejercicio === ej).sort((a, b) => a.fecha.localeCompare(b.fecha) || a.id - b.id);
+    if (!pts.length) return '';
+    const { u, menos } = EJERCICIOS[ej];
+    const primero = pts[0].valor, ultimo = pts[pts.length - 1].valor, dif = ultimo - primero;
+    const mejora = menos ? dif < 0 : dif > 0;
+    const difTxt = dif === 0 ? 'sin cambios' : `${dif > 0 ? '+' : '−'}${fmtMarca(Math.abs(Math.round(dif * 10) / 10), u)}`;
+    return `<div class="marca">
+      <div class="ej">${esc(ej)}${menos ? ' · menos es mejor' : ''}</div>
+      <div class="v">${fmtMarca(ultimo, u)}</div>
+      <div class="d">${pts.length > 1 ? `<span class="${dif === 0 ? '' : mejora ? 'up' : 'down'}">${dif === 0 ? '' : mejora ? '▲ ' : '▼ '}${difTxt}</span> desde ${fmtFecha(pts[0].fecha)}` : 'Primera medición'}</div>
+      ${graficaMarca(pts, u, menos)}
+      <div class="ejes"><span>${fmtMarca(primero, u)}</span><span>${pts.length} mediciones</span></div>
+    </div>`;
+  }).join('');
+  const opciones = [...new Set([...(POR_OBJETIVO[c.objetivo] || []), ...Object.keys(EJERCICIOS)])]
+    .map(ej => `<option value="${esc(ej)}">${esc(ej)} (${EJERCICIOS[ej].u === 'tiempo' ? 'min:seg' : EJERCICIOS[ej].u})</option>`).join('');
+  return `<div class="box">
+    <h3>Progreso</h3>
+    ${tarjetas ? `<div class="marcas">${tarjetas}</div>` : '<div class="muted" style="margin-bottom:12px">Aún no hay marcas registradas.</div>'}
+    <div class="row">
+      <select id="f-ejercicio">${opciones}</select>
+      <input id="f-valor" placeholder="Valor (p. ej. 80 o 25:30)" style="width:200px">
+      <button class="btn" id="f-marca">Guardar marca</button>
+    </div>
+  </div>`;
+}
+
+/* =========================================================
+   Ficha de cliente
+   ========================================================= */
+function abrirFicha(id){
+  const c = cliente(id); if (!c) return;
+  const d = document.getElementById('dlg-ficha');
+  d.dataset.id = id;
+  const b = c.bono, u = ultimaSesion(id);
+  const hist = DB.actividades.filter(a => a.clienteId === id).sort((x, y) => y.fecha.localeCompare(x.fecha) || y.id - x.id);
+  const total = hist.reduce((s, a) => s + a.importe, 0);
+  const tareasC = tareasPendientes().filter(t => t.c.id === id);
+  const opBonos = Object.keys(BONOS).map(k => `<option value="${k}">Bono ${k} sesiones · ${fmtEur(BONOS[k].precio)}</option>`).join('');
+
+  d.innerHTML = `
+    <div class="dh">${avatar(c, 'lg')}<div class="grow"><h2>${esc(c.nombre)}</h2><div style="margin-top:6px">${badge(estadoVisible(c))}</div></div>
+      <button class="btn sm" id="f-editar">Editar</button><button class="btn sm" id="f-cerrar" aria-label="Cerrar">✕</button></div>
+    <div class="db">
+      <div class="info">
+        <div><span>Teléfono</span>${esc(c.telefono)}</div>
+        <div><span>Email</span>${esc(c.email)}</div>
+        <div><span>Cliente desde</span>${fmtFecha(c.alta)}</div>
+        <div><span>Origen</span>${esc(c.origen)}</div>
+        <div><span>Objetivo</span>${esc(c.objetivo)}</div>
+        <div><span>Última sesión</span>${u ? haceTxt(diasDesde(u)) : 'Nunca'}</div>
+        <div><span>Total facturado</span><b style="color:var(--lime)">${fmtEur(total)}</b></div>
+        <div><span>Estado</span>
+          <select id="f-estado">${['activo','pausa','perdido'].map(e => `<option value="${e}" ${c.estado===e?'selected':''}>${ETIQUETA[e]}</option>`).join('')}</select></div>
+        ${c.nota ? `<div style="grid-column:1/-1"><span>Nota</span>${esc(c.nota)}</div>` : ''}
+      </div>
+
+      <div class="box">
+        <h3>Bono actual</h3>
+        ${b ? `<div style="margin-bottom:10px">${sellos(b, true)}</div>
+               <div class="muted">${b.restantes} de ${b.sesiones} sesiones restantes · comprado el ${fmtFecha(b.compra)} · caduca el ${fmtFecha(b.caduca)}</div>` : '<div class="muted">Sin bono activo</div>'}
+        <div class="row" style="margin-top:14px">
+          <button class="btn pri" id="f-sesion">Registrar sesión</button>
+          <select id="f-tipobono">${opBonos}</select>
+          <button class="btn" id="f-vender">Vender bono</button>
+        </div>
+      </div>
+
+      ${bloqueProgreso(c)}
+
+      <div class="box">
+        <h3>Registrar contacto</h3>
+        <div class="row">
+          <select id="f-tipocont"><option value="llamada">Llamada</option><option value="whatsapp">WhatsApp</option><option value="email">Email</option></select>
+          <input id="f-notacont" placeholder="¿Qué habéis hablado?" style="flex:1;min-width:200px">
+          <button class="btn" id="f-contacto">Guardar</button>
+          <button class="btn wa" data-wa="${c.id}" data-tipo="Libre">${ICON_WA}Escribir por WhatsApp</button>
+        </div>
+      </div>
+
+      <div class="box">
+        <h3>Tareas de este cliente</h3>
+        <ul class="list">${tareasC.map(itemTarea).join('') || '<li class="empty">Sin tareas pendientes</li>'}</ul>
+        <div class="row" style="margin-top:8px">
+          <input type="date" id="f-fechatarea" value="${sumarDias(HOY_ISO, 1)}">
+          <input id="f-textotarea" placeholder="Llamar para ofrecer bono de 12" style="flex:1;min-width:200px">
+          <button class="btn" id="f-tarea">Añadir tarea</button>
+        </div>
+      </div>
+
+      <h3>Historial <span class="n">${hist.length} movimientos</span></h3>
+      <ul class="list hist">${hist.map(a => `<li><span class="fecha">${fmtFecha(a.fecha)}</span><span class="badge b-manual">${TIPO_ACT[a.tipo]}</span>
+        <span class="grow txt">${esc(a.nota)}</span>${a.importe ? `<span class="imp">${a.importe} €</span>` : ''}</li>`).join('')}</ul>
+    </div>`;
+
+  const addAct = (tipo, importe, nota) => DB.actividades.push({ id: nextId(DB.actividades), clienteId: id, fecha: HOY_ISO, tipo, importe, nota });
+
+  d.querySelector('#f-cerrar').onclick = () => d.close();
+  d.querySelector('#f-editar').onclick = () => { d.close(); abrirFormulario(id); };
+  d.querySelector('#f-estado').onchange = e => { c.estado = e.target.value; guardar(); pintar(); };
+  d.querySelector('#f-sesion').onclick = () => { if (registrarSesion(c)) { guardar(); pintar(); } };
+  d.querySelector('#f-vender').onclick = () => {
+    const k = Number(d.querySelector('#f-tipobono').value), info = BONOS[k];
+    if (!confirm(`¿Vender a ${c.nombre} un bono de ${k} sesiones por ${fmtEur(info.precio)}?`)) return;
+    c.bono = { sesiones: k, restantes: k, compra: HOY_ISO, caduca: sumarDias(HOY_ISO, info.validez) };
+    c.estado = 'activo';
+    addAct('venta', info.precio, `Bono ${k} sesiones`);
+    guardar(); pintar();
+  };
+  d.querySelector('#f-contacto').onclick = () => {
+    const tipo = d.querySelector('#f-tipocont').value, nota = d.querySelector('#f-notacont').value.trim();
+    addAct(tipo, 0, nota || `${TIPO_ACT[tipo]} con el cliente`);
+    guardar(); pintar();
+  };
+  d.querySelector('#f-marca').onclick = () => {
+    const ej = d.querySelector('#f-ejercicio').value, u = EJERCICIOS[ej].u;
+    const v = leerMarca(d.querySelector('#f-valor').value, u);
+    if (!isFinite(v) || v <= 0) { alert(u === 'tiempo' ? 'Escribe el tiempo como min:seg, por ejemplo 25:30.' : 'Escribe un número, por ejemplo 80.'); return; }
+    DB.marcas.push({ id: nextId(DB.marcas), clienteId: id, ejercicio: ej, fecha: HOY_ISO, valor: v });
+    addAct('marca', 0, `Nueva marca · ${ej}: ${fmtMarca(v, u)}`);
+    guardar(); pintar();
+  };
+  d.querySelector('#f-tarea').onclick = () => {
+    const texto = d.querySelector('#f-textotarea').value.trim(), fecha = d.querySelector('#f-fechatarea').value;
+    if (!texto || !fecha) { alert('Escribe la tarea y su fecha.'); return; }
+    DB.tareas.push({ id: nextId(DB.tareas), clienteId: id, fecha, texto, hecha: false });
+    guardar(); pintar();
+  };
+  if (!d.open) d.showModal();
+}
+
+/* =========================================================
+   Alta / edición de cliente
+   ========================================================= */
+function abrirFormulario(id, previo = null, alCrear = null){
+  const c = id ? cliente(id) : null;     // cliente que se edita (null = alta nueva)
+  const v = c || previo || {};           // valores con los que se rellena el formulario
+  const d = document.getElementById('dlg-form');
+  const opt = (arr, v) => arr.map(x => `<option ${x === v ? 'selected' : ''}>${x}</option>`).join('');
+  d.innerHTML = `
+    <div class="dh"><div class="grow"><h2>${c ? 'EDITAR CLIENTE' : previo ? 'ALTA DESDE EL EMBUDO' : 'NUEVO CLIENTE'}</h2></div><button class="btn sm" id="fm-cerrar" aria-label="Cerrar">✕</button></div>
+    <div class="db">
+      <form class="f" id="fm">
+        <label class="full">Nombre y apellidos *<input name="nombre" required value="${esc(v.nombre)}" placeholder="Lucía Fernández Ruiz"></label>
+        <label>Teléfono *<input name="telefono" required value="${esc(v.telefono)}" placeholder="600 000 000"></label>
+        <label>Email<input name="email" type="email" value="${esc(v.email)}" placeholder="nombre@example.com"></label>
+        <label>¿Cómo nos conoció?<select name="origen">${opt(ORIGENES, v.origen)}</select></label>
+        <label>Objetivo<select name="objetivo">${opt(OBJETIVOS, v.objetivo)}</select></label>
+        ${c ? '' : `<label class="full">Bono inicial<select name="bono"><option value="">Sin bono por ahora</option>${Object.keys(BONOS).map(k => `<option value="${k}">Bono ${k} sesiones · ${fmtEur(BONOS[k].precio)}</option>`).join('')}</select></label>`}
+        <label class="full">Nota (lesiones, horarios, preferencias…)<textarea name="nota" rows="2">${esc(v.nota)}</textarea></label>
+        <div class="full row" style="justify-content:flex-end"><button type="button" class="btn" id="fm-cancel">Cancelar</button><button class="btn pri">Guardar</button></div>
+      </form>
+    </div>`;
+  d.querySelector('#fm-cerrar').onclick = d.querySelector('#fm-cancel').onclick = () => d.close();
+  d.querySelector('#fm').onsubmit = e => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target));
+    const datos = { nombre: f.nombre.trim(), telefono: f.telefono.trim(), email: f.email.trim(), origen: f.origen, objetivo: f.objetivo, nota: f.nota.trim() };
+    let cid;
+    if (c) { Object.assign(c, datos); cid = c.id; }
+    else {
+      cid = nextId(DB.clientes);
+      const nuevo = { id: cid, ...datos, estado: 'activo', alta: HOY_ISO, bono: null };
+      DB.clientes.push(nuevo);
+      DB.actividades.push({ id: nextId(DB.actividades), clienteId: cid, fecha: HOY_ISO, tipo: 'whatsapp', importe: 0, nota: previo ? `Se apunta tras la clase de prueba (llegó por ${datos.origen})` : `Primer contacto vía ${datos.origen}` });
+      if (f.bono) {
+        const k = Number(f.bono);
+        nuevo.bono = { sesiones: k, restantes: k, compra: HOY_ISO, caduca: sumarDias(HOY_ISO, BONOS[k].validez) };
+        DB.actividades.push({ id: nextId(DB.actividades), clienteId: cid, fecha: HOY_ISO, tipo: 'venta', importe: BONOS[k].precio, nota: `Bono ${k} sesiones` });
+      }
+    }
+    if (alCrear && !c) alCrear(cid);
+    guardar(); d.close(); pintar(); abrirFicha(cid);
+  };
+  d.showModal();
+}
+
+/* =========================================================
+   Navegación y eventos
+   ========================================================= */
+function verVista(v){
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  ['hoy','clientes','embudo','tareas'].forEach(x => document.getElementById('v-' + x).classList.toggle('hidden', x !== v));
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => verVista(b.dataset.v));
+document.addEventListener('click', e => {
+  const mv = e.target.closest('[data-mover]'); if (mv) { moverLead(Number(mv.dataset.mover), mv.dataset.a); return; }
+  const w = e.target.closest('[data-wa]'); if (w) { e.stopPropagation(); abrirWhatsApp(Number(w.dataset.wa), w.dataset.tipo, w.dataset.key || '', w.dataset.hora || ''); return; }
+  const ci = e.target.closest('[data-checkin]'); if (ci) { checkIn(Number(ci.dataset.checkin)); return; }
+  const h = e.target.closest('[data-hecha]'); if (h) { e.stopPropagation(); completarTarea(h.dataset.hecha); return; }
+  const f = e.target.closest('[data-ficha]'); if (f) { abrirFicha(Number(f.dataset.ficha)); return; }
+  const g = e.target.closest('[data-goto]'); if (g) verVista(g.dataset.goto);
+});
+document.getElementById('buscar').oninput = pintarClientes;
+document.getElementById('filtro-estado').onchange = pintarClientes;
+document.getElementById('filtro-tarea').onchange = pintarTareas;
+document.getElementById('btn-nuevo').onclick = () => abrirFormulario(null);
+document.getElementById('btn-lead').onclick = nuevoLead;
+document.getElementById('btn-reset').onclick = () => {
+  if (!confirm('Se borrarán los cambios hechos en este navegador y se cargarán los 24 clientes de ejemplo. ¿Continuar?')) return;
+  DB = crearDatosEjemplo(); guardar(); pintar();
+};
+
+cargar();
+pintar();
+</script>
+</body>
+</html>
