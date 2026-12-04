@@ -102,6 +102,36 @@
   .gestoria div{display:flex;flex-direction:column;gap:2px}
   .gestoria span{font-size:13px;color:var(--muted)}
   .gestoria .btn{display:inline-flex;align-items:center;gap:8px}
+  .b-rect{background:rgba(138,180,248,.15);color:#8AB4F8}
+  .b-anulada{background:var(--panel2);color:var(--muted);text-decoration:line-through}
+  .p-rect{background:#F3F6FC;border-left:3px solid #4C7BD9;padding:8px 12px;margin:0 0 14px;font-size:12px;color:#333}
+  .chk{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;text-transform:none!important;letter-spacing:0!important;font-weight:400!important}
+  .chk input{width:auto!important}
+  .tabla-mini{font-size:14px}
+  .tabla-mini>div{display:grid;grid-template-columns:70px 1fr 1fr 1fr;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+  .tabla-mini>div>*:not(:first-child){text-align:right}
+  .tabla-mini .tm-h{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;font-weight:700}
+  .tabla-mini .tm-t{border:0;font-weight:700}
+  .tabla-mini .tm-t b{color:var(--lime)}
+  .anual-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+  .anual-kpis>div{background:var(--panel2);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+  .anual-kpis span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:700}
+  .anual-kpis b{font-family:var(--display);font-size:30px;font-weight:400;line-height:1.1}
+  .anual-kpis small{font-size:12px;color:var(--muted)}
+  .anual-kpis .dest{background:var(--lime);color:var(--bg)}
+  .anual-kpis .dest span,.anual-kpis .dest small{color:var(--bg)}
+  .prev-top{display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:20px}
+  .prev-saldo{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:700;max-width:320px}
+  .prev-res{display:flex;flex-direction:column;align-items:flex-end;text-align:right}
+  .prev-res span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:700}
+  .prev-res b{font-family:var(--display);font-size:48px;font-weight:400;color:var(--lime);line-height:1}
+  .prev-res b.neg{color:var(--orange)}
+  .prev-res small{font-size:13px;color:var(--muted);max-width:360px}
+  .prev-meses{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:20px}
+  .prev-meses h3{text-transform:capitalize}
+  td.ok,b.ok{color:var(--lime)}
+  td.warn,b.warn{color:var(--orange)}
+  @media (max-width:600px){ .prev-res{align-items:flex-start;text-align:left} .tabla-mini>div{grid-template-columns:40px 1fr 1fr 1fr;font-size:13px} }
   .aviso-c{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px 6px 6px;cursor:pointer;color:var(--ink);font:13px var(--body);text-align:left}
   .aviso-c:hover{border-color:var(--orange)}
   .aviso-c span{display:flex;flex-direction:column}
@@ -521,12 +551,14 @@
         <button data-tab="facturas" class="on">Facturas</button>
         <button data-tab="gastos">Gastos</button>
         <button data-tab="trimestre">Impuestos y resultados</button>
+        <button data-tab="anual">Resumen anual</button>
+        <button data-tab="prevision">Previsión</button>
       </div>
 
       <div id="c-facturas">
         <div class="toolbar">
           <input type="search" id="buscar-fac" placeholder="Buscar por número, cliente o concepto…">
-          <select id="filtro-fac-estado"><option value="">Cobradas y pendientes</option><option value="cobrada">Cobradas</option><option value="pendiente">Pendientes de cobro</option></select>
+          <select id="filtro-fac-estado"><option value="">Todas</option><option value="cobrada">Cobradas</option><option value="pendiente">Pendientes de cobro</option><option value="rect">Rectificativas</option></select>
           <select id="filtro-fac-periodo"><option value="mes">Este mes</option><option value="trimestre" selected>Este trimestre</option><option value="año">Este año</option><option value="">Todo</option></select>
         </div>
         <div class="table tabla-fac"><table>
@@ -555,6 +587,15 @@
       <div id="c-trimestre" class="hidden">
         <div class="toolbar"><select id="sel-trim"></select></div>
         <div id="trim-cont"></div>
+      </div>
+
+      <div id="c-anual" class="hidden">
+        <div class="toolbar"><select id="sel-año"></select></div>
+        <div id="anual-cont"></div>
+      </div>
+
+      <div id="c-prevision" class="hidden">
+        <div id="prev-cont"></div>
       </div>
     </section>
 
@@ -610,6 +651,7 @@ const AJUSTES_DEF = {
   marca: 'RAW Training', titular: 'Marta Gil Sánchez', nif: '12345678Z',
   direccion: 'C/ del Ejemplo 14, local 2 · 28015 Madrid', telefono: '600 000 000', email: 'hola@rawtraining.example',
   gestoria: 'gestoria@example.com',
+  saldo: 2500,         // dinero en la cuenta del negocio hoy (para la previsión)
   actividad: 'Entrenamiento personal (IAE 967.2)',
   bonos: { 4: { precio: 140, validez: 30 }, 8: { precio: 260, validez: 60 }, 12: { precio: 360, validez: 90 } },
   horasCancelar: 24,   // cancelar con más antelación no gasta sesión
@@ -1470,7 +1512,8 @@ function gmail(para, asunto, cuerpo){
 }
 function emailFactura(id){
   const f = DB.facturas.find(x => x.id === id), c = f && cliente(f.clienteId); if (!c) return;
-  const pago = f.estado === 'cobrada' ? `Ya está pagada (${f.metodo}, ${fmtFecha(f.cobro)}). ¡Gracias!`
+  const pago = f.rectifica ? `Es la factura rectificativa de la ${f.rectifica} (${f.motivo.toLowerCase()}).${f.estado === 'devuelta' ? ` Te he devuelto el importe por ${f.metodo}.` : ''}`
+    : f.estado === 'cobrada' ? `Ya está pagada (${f.metodo}, ${fmtFecha(f.cobro)}). ¡Gracias!`
     : `Puedes pagarla por Bizum o transferencia cuando te venga bien.`;
   if (gmail(c.email, `Factura ${f.num} · ${DB.ajustes.marca}`,
     `Hola ${nombreCorto(c)}:\n\nTe envío la factura ${f.num} del ${fmtFecha(f.fecha)}.\n\n` +
@@ -2054,7 +2097,10 @@ function abrirFormulario(id, previo = null, alCrear = null){
 /* =========================================================
    Cuentas: facturas y cobros
    ========================================================= */
-const badgeFactura = f => f.estado === 'cobrada' ? `<span class="badge b-cobrada" title="Cobrada por ${esc(f.metodo)}">✓ ${esc(f.metodo)}</span>` : `<span class="badge b-pendiente pulse">Pendiente</span>`;
+const badgeFactura = f =>
+  f.rectifica ? `<span class="badge b-rect" title="Rectifica la ${esc(f.rectifica)}">${f.estado === 'devuelta' ? `↩ ${esc(f.metodo)}` : '↩ Abono'}</span>`
+  : f.estado === 'rectificada' ? `<span class="badge b-anulada" title="Anulada por una rectificativa">Rectificada</span>`
+  : f.estado === 'cobrada' ? `<span class="badge b-cobrada" title="Cobrada por ${esc(f.metodo)}">✓ ${esc(f.metodo)}</span>` : `<span class="badge b-pendiente pulse">Pendiente</span>`;
 const trimestre = fecha => Math.floor((Number(fecha.slice(5, 7)) - 1) / 3) + 1;
 function enPeriodo(fecha, periodo){
   if (!periodo) return true;
@@ -2068,9 +2114,9 @@ function facturasFiltradas(){
   const est = document.getElementById('filtro-fac-estado').value, per = document.getElementById('filtro-fac-periodo').value;
   return DB.facturas.filter(f => {
     const c = cliente(f.clienteId);
-    return (!est || f.estado === est) && enPeriodo(f.fecha, per) &&
+    return (!est || (est === 'rect' ? f.rectifica || f.estado === 'rectificada' : f.estado === est)) && enPeriodo(f.fecha, per) &&
       (!q || sinAcentos(`${f.num} ${c?.nombre} ${f.concepto}`).includes(q));
-  }).sort((a, b) => b.num.localeCompare(a.num));
+  }).sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id - a.id);
 }
 function pintarCuentas(){
   const T = trimestre(HOY_ISO), año = HOY_ISO.slice(0, 4);
@@ -2084,13 +2130,13 @@ function pintarCuentas(){
     <div><div class="lbl">Pendiente de cobro</div><div class="val warn">${fmtEur(suma(pend, 'total'))}</div><div class="sub">${pend.length} ${pend.length === 1 ? 'factura' : 'facturas'} sin cobrar</div></div>
     <div class="clic" data-tab="trimestre"><div class="lbl">Beneficio ${T}T ${año}</div><div class="val white">${fmtEur(R.benef)}</div><div class="sub">ingresos ${fmtEur(R.ingT)} − gastos ${fmtEur(R.gasT)}</div></div>
     <div class="clic" data-tab="trimestre"><div class="lbl">Apartar para Hacienda</div><div class="val warn">${fmtEur(Math.max(0, R.res303) + R.res130)}</div><div class="sub">303 + 130 · hasta el ${R.plazo.txt}</div></div>`;
-  pintarGastos(); pintarTrimestre();
+  pintarGastos(); pintarTrimestre(); pintarAnual(); pintarPrevision();
   const lista = facturasFiltradas();
   document.getElementById('tabla-facturas').innerHTML = lista.map(f => {
     const c = cliente(f.clienteId);
     return `<tr>
       <td><b class="mono">${f.num}</b></td><td class="nw hide-m">${fmtFecha(f.fecha)}</td>
-      <td class="nw"><span class="who" data-ficha="${f.clienteId}">${esc(c ? c.nombre : '—')}</span><div class="s">${esc(f.concepto.replace(' de entrenamiento personal', ''))}</div></td>
+      <td class="nw"><span class="who" data-ficha="${f.clienteId}">${esc(c ? c.nombre : '—')}</span><div class="s">${f.rectifica ? `Rectifica ${esc(f.rectifica)}` : esc(f.concepto.replace(' de entrenamiento personal', ''))}</div></td>
       <td class="num hide-m">${fmtEur2(f.base)}</td><td class="num hide-m muted">${fmtEur2(f.iva)}</td><td class="num"><b>${fmtEur2(f.total)}</b></td>
       <td>${badgeFactura(f)}</td>
       <td class="acc">${f.estado === 'pendiente' ? `<button class="btn sm pri" data-cobrar="${f.id}">Cobrar</button>` : ''}<button class="btn sm ghost" data-verfac="${f.id}">Ver</button></td>
@@ -2190,6 +2236,7 @@ function graficaMeses(año){
   const ing = Array(12).fill(0), gas = Array(12).fill(0);
   DB.facturas.forEach(f => { if (f.fecha.startsWith(año)) ing[Number(f.fecha.slice(5, 7)) - 1] += f.base; });
   DB.gastos.forEach(g => { if (g.fecha.startsWith(año)) gas[Number(g.fecha.slice(5, 7)) - 1] += g.base; });
+  for (let i = 0; i < 12; i++) { ing[i] = Math.max(0, ing[i]); gas[i] = Math.max(0, gas[i]); }
   const max = Math.max(1, ...ing, ...gas), W = 720, H = 210, top = 14, bot = 26, cw = W / 12, bw = 20;
   const y = v => top + (H - top - bot) * (1 - v / max), MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
   const guias = [0.5, 1].map(f => `<line x1="0" x2="${W}" y1="${y(max * f)}" y2="${y(max * f)}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="0" y="${y(max * f) - 4}" class="g-eje">${fmtEur(max * f)}</text>`).join('');
@@ -2204,6 +2251,212 @@ function graficaMeses(año){
   return `<svg viewBox="0 0 ${W} ${H}" class="g-meses" role="img" aria-label="Ingresos y gastos por mes de ${año}">${guias}${barras}</svg>
     <div class="leyenda"><span><i style="background:var(--lime)"></i>Ingresos (base)</span><span><i style="background:var(--orange)"></i>Gastos (base)</span></div>`;
 }
+/* ---------- Facturas rectificativas ----------
+   No se borra ni se cambia una factura emitida: se hace otra "rectificativa" con el importe en negativo
+   (serie propia R2026-001…), que resta en el IVA (303) y en los ingresos (130). */
+function rectificarFactura(id){
+  const f = DB.facturas.find(x => x.id === id); if (!f || f.rectifica) return;
+  const c = cliente(f.clienteId), d = document.getElementById('dlg-cita');
+  const yaRect = -DB.facturas.filter(x => x.rectificaId === f.id).reduce((t, x) => t + x.total, 0);
+  const max = r2(f.total - yaRect);
+  if (max <= 0) { alert('Esta factura ya está rectificada por completo.'); return; }
+  d.innerHTML = `
+    <div class="dh">${avatar(c)}<div class="grow"><h2>RECTIFICAR FACTURA ${f.num}</h2><div class="muted" style="margin-top:4px">${esc(c.nombre)} · ${esc(f.concepto)} · ${fmtEur2(f.total)}${yaRect ? ` · ya rectificado ${fmtEur2(yaRect)}` : ''}</div></div>
+      <button class="btn sm" data-cerrar aria-label="Cerrar">✕</button></div>
+    <div class="db"><form class="f" id="fr">
+      <label class="full">Motivo<select name="motivo">
+        <option>Devolución del bono</option><option>Devolución de sesiones no usadas</option><option>Descuento aplicado después</option><option>Error en el importe</option></select></label>
+      <label>Importe a rectificar (IVA incluido)<input name="importe" type="number" min="0.01" max="${max}" step="0.01" value="${max}" required ${f.estado === 'pendiente' ? 'readonly' : ''}></label>
+      ${f.estado === 'cobrada' ? `<label>¿Cómo se lo devuelves?<select name="metodo">${METODOS.map(m => `<option ${m === f.metodo ? 'selected' : ''}>${m}</option>`).join('')}</select></label>`
+        : '<p class="muted" style="margin:0;align-self:end">Está sin cobrar: se anula entera y deja de deberla. Si hay que cobrar otro importe, vende de nuevo el bono.</p>'}
+      ${c.bono && c.bono.restantes > 0 ? `<label class="full chk"><input type="checkbox" name="quitar"> Quitar también las ${c.bono.restantes} sesiones que le quedan del bono</label>` : ''}
+      <div class="full muted" id="fr-desglose" style="text-transform:none;letter-spacing:0;font-weight:400"></div>
+      <div class="full row" style="justify-content:flex-end"><button type="button" class="btn" data-cerrar>Cancelar</button><button class="btn pri">Crear rectificativa</button></div>
+    </form></div>`;
+  const fm = d.querySelector('#fr');
+  const desglose = () => {
+    const t = Math.min(max, Number(fm.importe.value) || 0), base = r2(t / (1 + f.ivaPct / 100));
+    d.querySelector('#fr-desglose').innerHTML = t ? `Se creará una factura de <b>−${fmtEur2(t)}</b> (base −${fmtEur2(base)}, IVA −${fmtEur2(r2(t - base))}). Resta en el IVA del trimestre y en tus ingresos.` : '';
+  };
+  fm.importe.oninput = desglose; desglose();
+  d.querySelectorAll('[data-cerrar]').forEach(b => b.onclick = () => d.close());
+  fm.onsubmit = e => {
+    e.preventDefault();
+    const t = r2(Math.min(max, Number(fm.importe.value)));
+    if (!(t > 0)) return;
+    const año = HOY_ISO.slice(0, 4), n = DB.facturas.filter(x => x.num.startsWith('R' + año)).length + 1;
+    const base = r2(t / (1 + f.ivaPct / 100)), devuelta = f.estado === 'cobrada';
+    const rf = { id: DB.facturas.reduce((m, x) => Math.max(m, x.id), 0) + 1, num: `R${año}-${String(n).padStart(3, '0')}`, fecha: HOY_ISO,
+      clienteId: f.clienteId, concepto: `Rectificación de la factura ${f.num}: ${fm.motivo.value.toLowerCase()}`,
+      base: -base, ivaPct: f.ivaPct, iva: -r2(t - base), total: -t, estado: devuelta ? 'devuelta' : 'compensada',
+      metodo: devuelta ? fm.metodo.value : null, cobro: devuelta ? HOY_ISO : null,
+      rectifica: f.num, rectificaId: f.id, rectificaFecha: f.fecha, motivo: fm.motivo.value };
+    DB.facturas.push(rf);
+    (f.rectificadas = f.rectificadas || []).push(rf.num);
+    if (f.estado === 'pendiente') f.estado = 'rectificada';
+    if (fm.quitar?.checked && c.bono) c.bono.restantes = 0;
+    DB.actividades.push({ id: nextId(DB.actividades), clienteId: c.id, fecha: HOY_ISO, tipo: 'cobro', importe: 0,
+      nota: `Factura rectificativa ${rf.num} (−${fmtEur2(t)}) de la ${f.num}: ${fm.motivo.value.toLowerCase()}${devuelta ? `, devuelto por ${rf.metodo}` : ''}` });
+    guardar(); d.close(); pintar(); toast(`Rectificativa ${rf.num} creada`);
+    verFactura(rf.id);
+  };
+  d.showModal();
+}
+
+/* ---------- Resumen anual: modelo 390 (IVA del año) y renta (modelo 100) ----------
+   Cálculo orientativo solo con la actividad: sin otros ingresos, deducciones personales ni comunidad autónoma. */
+const ESCALA_IRPF = [[12450, 19], [20200, 24], [35200, 30], [60000, 37], [300000, 45], [Infinity, 47]];
+function cuotaEscala(base){
+  let c = 0, prev = 0;
+  for (const [hasta, pct] of ESCALA_IRPF) { if (base <= prev) break; c += (Math.min(base, hasta) - prev) * pct / 100; prev = hasta; }
+  return r2(c);
+}
+function resumenAnual(año){
+  año = String(año);
+  const enCurso = año === HOY_ISO.slice(0, 4), Tmax = enCurso ? trimestre(HOY_ISO) : 4;
+  const trims = []; for (let t = 1; t <= 4; t++) trims.push(t <= Tmax ? resumenTrimestre(año, t) : null);
+  const suma = (l, k) => r2(l.reduce((s, x) => s + x[k], 0));
+  const fac = DB.facturas.filter(f => f.fecha.startsWith(año)), gas = DB.gastos.filter(g => g.fecha.startsWith(año));
+  const ivaRep = suma(fac, 'iva'), ivaSop = suma(gas, 'iva');
+  const ing = suma(fac, 'base'), gast = suma(gas, 'base'), rend = r2(ing - gast);
+  const dificil = r2(Math.min(2000, Math.max(0, rend * 0.05))), rendNeto = r2(rend - dificil);
+  const MIN_PERSONAL = 5550;
+  const cuota = r2(Math.max(0, cuotaEscala(rendNeto) - cuotaEscala(MIN_PERSONAL)));
+  const pagos130 = r2(trims.filter(Boolean).reduce((s2, R) => s2 + R.res130, 0));
+  const pagos303 = r2(trims.filter(Boolean).reduce((s2, R) => s2 + Math.max(0, R.res303), 0));
+  const cuotaRETA = suma(gas.filter(g => g.categoria === 'Cuota de autónomos'), 'total');
+  return { año, enCurso, trims, fac, gas, ivaRep, ivaSop, res390: r2(ivaRep - ivaSop), ing, gast, rend, dificil, rendNeto, cuota,
+    tipoMedio: rendNeto > 0 ? cuota / rendNeto * 100 : 0, pagos130, renta: r2(cuota - pagos130), pagos303, cuotaRETA,
+    queda: r2(rend - cuota) };
+}
+function pintarAnual(){
+  const sel = document.getElementById('sel-año');
+  if (!sel.options.length) { const a = Number(HOY_ISO.slice(0, 4)); sel.innerHTML = [a, a - 1].map(x => `<option value="${x}">${x}${x === a ? ' (en curso)' : ''}</option>`).join(''); }
+  const A = resumenAnual(sel.value), sig = Number(A.año) + 1;
+  const lin = (txt, v, cls = '') => `<div class="lin ${cls}"><span>${txt}</span><b>${v}</b></div>`;
+  document.getElementById('anual-cont').innerHTML = `
+    ${A.enCurso ? `<div class="aviso-fiscal">📅 Año en curso: datos hasta hoy. El modelo 390 se presenta hasta el <b>30 de enero de ${sig}</b> y la renta, del <b>2 de abril al 30 de junio de ${sig}</b>.</div>`
+      : `<div class="aviso-fiscal urge">📅 Modelo 390 de ${A.año}: hasta el 30 de enero de ${sig}. Renta de ${A.año}: del 2 de abril al 30 de junio de ${sig}.</div>`}
+    <div class="grid2 trim">
+      <div class="card">
+        <h3>Modelo 390 · IVA del año <span class="n">resumen informativo de los 303</span></h3>
+        <div class="tabla-mini">
+          <div class="tm-h"><span>Trimestre</span><span>IVA cobrado</span><span>IVA pagado</span><span>303</span></div>
+          ${A.trims.map((R, i) => R ? `<div><span>${i + 1}T</span><span>${fmtEur2(R.ivaRep)}</span><span>${fmtEur2(R.ivaSop)}</span><b>${fmtEur2(R.res303)}</b></div>`
+            : `<div class="muted"><span>${i + 1}T</span><span>—</span><span>—</span><span>pendiente</span></div>`).join('')}
+          <div class="tm-t"><span>Total</span><span>${fmtEur2(A.ivaRep)}</span><span>${fmtEur2(A.ivaSop)}</span><b>${fmtEur2(A.res390)}</b></div>
+        </div>
+        <p class="muted nota">El 390 no se paga: resume los cuatro 303 del año. Si cuadra con lo que has ido presentando, está bien.</p>
+      </div>
+      <div class="card">
+        <h3>Renta ${A.año} · tu actividad <span class="n">modelo 100, estimación</span></h3>
+        ${lin(`Ingresos del año (${A.fac.length} facturas, sin IVA)`, fmtEur2(A.ing))}
+        ${lin(`Gastos deducibles (${A.gas.length})`, '− ' + fmtEur2(A.gast))}
+        ${lin('Gastos de difícil justificación (5 %, máx. 2.000 €)', '− ' + fmtEur2(A.dificil))}
+        ${lin('Rendimiento neto de la actividad', fmtEur2(A.rendNeto), 'sub')}
+        ${lin(`IRPF según la escala (tipo medio ${A.tipoMedio.toFixed(1).replace('.', ',')} %)`, fmtEur2(A.cuota))}
+        ${lin('Ya adelantado con los modelos 130', '− ' + fmtEur2(A.pagos130))}
+        <div class="lin tot ${A.renta > 0 ? 'warn' : ''}"><span>${A.renta > 0 ? 'Te saldrá a pagar' : 'Te devolverán'}</span><b>${fmtEur2(Math.abs(A.renta))}</b></div>
+        <p class="muted nota">Con el mínimo personal (5.550 €) y la escala general. No incluye otros ingresos, familia, deducciones ni tu comunidad autónoma: revísalo con la gestoría.</p>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Tu año como autónoma <span class="n">${A.año}${A.enCurso ? ' hasta hoy' : ''}</span></h3>
+      <div class="anual-kpis">
+        <div><span>Facturado (con IVA)</span><b>${fmtEur(A.ing + A.ivaRep)}</b></div>
+        <div><span>Gastos del negocio</span><b>${fmtEur(A.gast)}</b><small>incl. ${fmtEur(A.cuotaRETA)} de cuota de autónomos</small></div>
+        <div><span>IVA ingresado (303)</span><b>${fmtEur(A.pagos303)}</b><small>no era tuyo</small></div>
+        <div><span>IRPF del año</span><b>${fmtEur(A.cuota)}</b><small>130 + renta</small></div>
+        <div class="dest"><span>Te queda limpio</span><b>${fmtEur(A.queda)}</b><small>${fmtEur(A.queda / 12)} al mes</small></div>
+      </div>
+      ${graficaMeses(A.año)}
+    </div>`;
+}
+
+/* ---------- Previsión de tesorería (próximos 3 meses) ----------
+   Entradas: facturas pendientes y renovaciones de bono esperadas (ritmo de cada cliente).
+   Salidas: gastos fijos (media de los últimos 3 meses), gastos anuales (mismo mes del año pasado) e impuestos. */
+const TASA_RENOVACION = 0.8;
+function prevision(){
+  const ini = HOY_ISO, fin = iso(new Date(HOY.getFullYear(), HOY.getMonth() + 3, 0)), movs = [];
+  const add = (fecha, concepto, importe, tipo) => { if (fecha >= ini && fecha <= fin) movs.push({ fecha, concepto, importe: r2(importe), tipo }); };
+  // Entradas: cobros pendientes (se cobran en unos días)
+  DB.facturas.filter(f => f.estado === 'pendiente').forEach(f => add(sumarDias(HOY_ISO, 3), `Cobro pendiente ${f.num} · ${nombreCorto(cliente(f.clienteId) || { nombre: '—' })}`, f.total, 'cobro'));
+  // Entradas: renovaciones según el ritmo de cada cliente
+  DB.clientes.filter(c => c.estado === 'activo' && c.bono).forEach(c => {
+    const ses = DB.actividades.filter(a => a.clienteId === c.id && a.tipo === 'sesion' && diasDesde(a.fecha) < 28).length;
+    const porSemana = Math.max(0.5, ses / 4);
+    const ventas = DB.actividades.filter(a => a.clienteId === c.id && a.tipo === 'venta');
+    const precio = ventas.length ? ventas[ventas.length - 1].importe : BONOS[8].precio;
+    const k = Number(Object.keys(BONOS).find(x => BONOS[x].precio === precio) || 8);
+    let fecha = c.bono.restantes > 0 ? sumarDias(HOY_ISO, Math.round(c.bono.restantes / porSemana * 7)) : HOY_ISO;
+    if (c.bono.caduca < fecha) fecha = c.bono.caduca < HOY_ISO ? HOY_ISO : c.bono.caduca;
+    for (let i = 0; i < 4 && fecha <= fin; i++) {
+      add(fecha, `Renovación de ${nombreCorto(c)} · bono ${k}`, precio * TASA_RENOVACION, 'bono');
+      fecha = sumarDias(fecha, Math.min(BONOS[k].validez, Math.max(7, Math.round(k / porSemana * 7))));
+    }
+  });
+  // Salidas: gastos fijos mensuales (media de los 3 últimos meses cerrados)
+  const FIJOS = ['Alquiler de sala', 'Software y apps', 'Gestoría', 'Teléfono e internet', 'Publicidad', 'Cuota de autónomos'];
+  const mesIni = new Date(HOY.getFullYear(), HOY.getMonth() - 3, 1), mesFin = new Date(HOY.getFullYear(), HOY.getMonth(), 1);
+  FIJOS.forEach(cat => {
+    const gs = DB.gastos.filter(g => g.categoria === cat && g.fecha >= iso(mesIni) && g.fecha < iso(mesFin));
+    if (!gs.length) return;
+    const media = gs.reduce((t, g) => t + g.total, 0) / 3, dia = Number(gs[gs.length - 1].fecha.slice(8, 10));
+    for (let m = 0; m <= 3; m++) {
+      const d = new Date(HOY.getFullYear(), HOY.getMonth() + m, Math.min(dia, 28));
+      const ya = DB.gastos.some(g => g.categoria === cat && g.fecha.slice(0, 7) === iso(d).slice(0, 7));
+      if (iso(d) > HOY_ISO && !ya) add(iso(d), cat, -media, 'fijo');
+    }
+  });
+  // Salidas: gastos que se pagan una vez al año (mismo mes del año pasado)
+  DB.gastos.filter(g => !FIJOS.includes(g.categoria) && g.categoria === 'Seguro RC').forEach(g => {
+    const f = `${Number(g.fecha.slice(0, 4)) + 1}${g.fecha.slice(4)}`; add(f, `${g.categoria} (anual)`, -g.total, 'anual');
+  });
+  // Salidas: impuestos trimestrales que vencen en los próximos 3 meses
+  for (let k = -1; k <= 1; k++) {
+    const a0 = Number(HOY_ISO.slice(0, 4)), t0 = trimestre(HOY_ISO) + k, año = t0 < 1 ? a0 - 1 : t0 > 4 ? a0 + 1 : a0, T = ((t0 - 1 + 4) % 4) + 1;
+    const pl = plazoTrimestre(año, T); if (pl.iso < HOY_ISO || pl.iso > fin || `${año}-${T}` > `${a0}-${trimestre(HOY_ISO)}`) continue;
+    const R = resumenTrimestre(año, T), enC = R.enCurso;
+    add(pl.iso, `Modelo 303 · IVA ${T}T${enC ? ' (estimado con lo de hoy)' : ''}`, -Math.max(0, R.res303), 'imp');
+    add(pl.iso, `Modelo 130 · IRPF ${T}T${enC ? ' (estimado con lo de hoy)' : ''}`, -R.res130, 'imp');
+  }
+  movs.sort((a, b) => a.fecha.localeCompare(b.fecha) || a.importe - b.importe);
+  let saldo = Number(DB.ajustes.saldo) || 0, min = { saldo: Infinity, fecha: HOY_ISO };
+  movs.forEach(m => { saldo = r2(saldo + m.importe); m.saldo = saldo; if (saldo < min.saldo) min = { saldo, fecha: m.fecha }; });
+  const meses = {};
+  movs.forEach(m => { const k = m.fecha.slice(0, 7); (meses[k] = meses[k] || { ent: 0, sal: 0, saldo: 0 }); if (m.importe > 0) meses[k].ent += m.importe; else meses[k].sal -= m.importe; meses[k].saldo = m.saldo; });
+  return { movs, meses, fin, saldoIni: Number(DB.ajustes.saldo) || 0, saldoFin: saldo, min };
+}
+function pintarPrevision(){
+  const P = prevision(), MES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const icono = { cobro: '💶', bono: '🔁', fijo: '🏠', anual: '📄', imp: '🏛' };
+  const nombreMes = k => MES[Number(k.slice(5, 7)) - 1];
+  const impuestos = P.movs.filter(m => m.tipo === 'imp');
+  document.getElementById('prev-cont').innerHTML = `
+    <div class="prev-top card">
+      <label class="prev-saldo">¿Cuánto tienes hoy en la cuenta del negocio?<div class="suf"><input id="prev-saldo" type="number" step="50" value="${P.saldoIni}"><span>€</span></div></label>
+      <div class="prev-res"><span>A ${fmtFecha(P.fin)} tendrás</span><b class="${P.saldoFin < 0 ? 'neg' : ''}">${fmtEur(P.saldoFin)}</b>
+        <small>${P.min.saldo < 0 ? `⚠ El ${fmtFecha(P.min.fecha)} te quedarías en ${fmtEur(P.min.saldo)}: adelanta cobros o aplaza gastos.` : `Tu punto más bajo: ${fmtEur(P.min.saldo)} el ${fmtFecha(P.min.fecha)}.`}</small></div>
+    </div>
+    ${impuestos.length ? `<div class="aviso-fiscal urge">🏛 En estos 3 meses pagas <b>${fmtEur(-impuestos.reduce((t, m) => t + m.importe, 0))}</b> de impuestos (${[...new Set(impuestos.map(m => fmtFecha(m.fecha)))].join(', ')}). La previsión ya lo descuenta.</div>` : ''}
+    <div class="prev-meses">${Object.entries(P.meses).map(([k, m]) => `<div class="card">
+      <h3>${nombreMes(k)} <span class="n">${k.slice(0, 4)}</span></h3>
+      <div class="lin"><span>Entra</span><b class="ok">+ ${fmtEur(m.ent)}</b></div>
+      <div class="lin"><span>Sale</span><b class="warn">− ${fmtEur(m.sal)}</b></div>
+      <div class="lin tot ${m.ent - m.sal < 0 ? 'warn' : ''}"><span>Saldo a fin de mes</span><b>${fmtEur(m.saldo)}</b></div></div>`).join('')}</div>
+    <div class="card">
+      <h3>Movimientos previstos <span class="n">${P.movs.length}</span></h3>
+      <div class="table tabla-fac"><table>
+        <thead><tr><th>Fecha</th><th>Concepto</th><th class="num">Importe</th><th class="num hide-m">Saldo</th></tr></thead>
+        <tbody>${P.movs.map(m => `<tr><td class="nw">${fmtFecha(m.fecha)}</td><td>${icono[m.tipo]} ${esc(m.concepto)}</td>
+          <td class="num ${m.importe < 0 ? 'warn' : 'ok'}"><b>${m.importe < 0 ? '−' : '+'} ${fmtEur2(Math.abs(m.importe))}</b></td><td class="num hide-m ${m.saldo < 0 ? 'warn' : ''}">${fmtEur(m.saldo)}</td></tr>`).join('')}</tbody>
+      </table></div>
+    </div>
+    <p class="muted" style="margin-top:14px">Previsión orientativa: las renovaciones se calculan con el ritmo de cada cliente y suponiendo que renuevan ${Math.round(TASA_RENOVACION * 100)} de cada 100 (por eso salen al ${Math.round(TASA_RENOVACION * 100)} % del precio); los gastos fijos, con la media de los 3 últimos meses; y los impuestos, con lo facturado hasta hoy.</p>`;
+  document.getElementById('prev-saldo').onchange = e => { DB.ajustes.saldo = Number(e.target.value) || 0; guardar(); pintarPrevision(); };
+}
+
 function pintarTrimestre(){
   const sel = document.getElementById('sel-trim');
   if (!sel.options.length) {
@@ -2263,7 +2516,7 @@ function pintarTrimestre(){
 }
 function verPestaña(tab){
   document.querySelectorAll('#tabs-cuentas button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
-  ['facturas','gastos','trimestre'].forEach(x => document.getElementById('c-' + x).classList.toggle('hidden', x !== tab));
+  ['facturas','gastos','trimestre','anual','prevision'].forEach(x => document.getElementById('c-' + x).classList.toggle('hidden', x !== tab));
 }
 
 /* Marcar una factura como cobrada eligiendo la forma de pago */
@@ -2300,13 +2553,15 @@ function verFactura(id){
   const simplificada = !c.nif;
   d.innerHTML = `
     <div class="dh no-print"><div class="grow"><h2>FACTURA ${f.num}</h2></div>
-      <button class="btn" id="fx-mail">${ICON_MAIL}<span class="hide-m">Enviar por Gmail</span></button><button class="btn pri" id="fx-print"><span class="hide-m">Imprimir / Guardar </span>PDF</button><button class="btn sm" data-cerrar aria-label="Cerrar">✕</button></div>
+      ${!f.rectifica && f.estado !== 'rectificada' ? `<button class="btn" id="fx-rect" title="Devolución o corrección: crea una factura rectificativa">↩<span class="hide-m">Rectificar</span></button>` : ''}<button class="btn" id="fx-mail">${ICON_MAIL}<span class="hide-m">Enviar por Gmail</span></button><button class="btn pri" id="fx-print"><span class="hide-m">Imprimir / Guardar </span>PDF</button><button class="btn sm" data-cerrar aria-label="Cerrar">✕</button></div>
     <div class="papel">
       <div class="p-top">
         <div><div class="p-marca">${esc(a.marca)}</div><div>${esc(a.titular)}</div><div>NIF ${esc(a.nif)}</div><div>${esc(a.direccion)}</div><div>${esc(a.telefono)} · ${esc(a.email)}</div></div>
-        <div class="p-num"><div class="p-tipo">${simplificada ? 'Factura simplificada' : 'Factura'}</div><div class="p-n">Nº ${f.num}</div><div>Fecha: ${fmtFecha(f.fecha)}</div></div>
+        <div class="p-num"><div class="p-tipo">${f.rectifica ? 'Factura rectificativa' : simplificada ? 'Factura simplificada' : 'Factura'}</div><div class="p-n">Nº ${f.num}</div><div>Fecha: ${fmtFecha(f.fecha)}</div></div>
       </div>
       <div class="p-cli"><span>Cliente</span><b>${esc(c.nombre || '—')}</b>${c.nif ? `<div>NIF ${esc(c.nif)}</div>` : ''}${c.email ? `<div>${esc(c.email)}</div>` : ''}</div>
+      ${f.rectifica ? `<div class="p-rect"><b>Rectifica la factura ${esc(f.rectifica)}</b> del ${fmtFecha(f.rectificaFecha)}. Motivo: ${esc(f.motivo)}. Rectificación por diferencias (art. 15 del Reglamento de facturación).</div>` : ''}
+      ${f.estado === 'rectificada' || (f.rectificadas || []).length ? `<div class="p-rect">Rectificada por: ${(f.rectificadas || []).map(esc).join(', ')}.</div>` : ''}
       <table class="p-tabla">
         <thead><tr><th>Concepto</th><th>Uds.</th><th class="num">Base</th><th class="num">IVA ${f.ivaPct} %</th><th class="num">Total</th></tr></thead>
         <tbody><tr><td>${esc(f.concepto)}</td><td>1</td><td class="num">${fmtEur2(f.base)}</td><td class="num">${fmtEur2(f.iva)}</td><td class="num">${fmtEur2(f.total)}</td></tr></tbody>
@@ -2317,13 +2572,16 @@ function verFactura(id){
         <div class="big"><span>TOTAL</span>${fmtEur2(f.total)}</div>
       </div>
       <div class="p-pie">
-        <div>${f.estado === 'cobrada' ? `Pagada el ${fmtFecha(f.cobro)} por ${esc(f.metodo)}.` : 'Pendiente de pago. Puede abonarse por Bizum o transferencia.'}</div>
+        <div>${f.rectifica ? (f.estado === 'devuelta' ? `Importe devuelto el ${fmtFecha(f.cobro)} por ${esc(f.metodo)}.` : 'Se descuenta de la factura original pendiente de pago.')
+          : f.estado === 'rectificada' ? 'Anulada por factura rectificativa.'
+          : f.estado === 'cobrada' ? `Pagada el ${fmtFecha(f.cobro)} por ${esc(f.metodo)}.` : 'Pendiente de pago. Puede abonarse por Bizum o transferencia.'}</div>
         <div>Actividad: ${esc(a.actividad)}. Documento ficticio, creado para una práctica académica.</div>
       </div>
     </div>`;
   d.querySelector('[data-cerrar]').onclick = () => d.close();
   d.querySelector('#fx-print').onclick = () => window.print();
   d.querySelector('#fx-mail').onclick = () => emailFactura(f.id);
+  d.querySelector('#fx-rect')?.addEventListener('click', () => { d.close(); rectificarFactura(f.id); });
   d.showModal();
 }
 
@@ -2336,6 +2594,18 @@ function exportarCSV(){
     nombre = 'gastos';
     filas = [['Fecha','Proveedor','Concepto','Categoría','Base','IVA %','Cuota IVA','Total']];
     gastosFiltrados().slice().reverse().forEach(g => filas.push([g.fecha, g.proveedor, g.concepto, g.categoria, n(g.base), g.ivaPct, n(g.iva), n(g.total)]));
+  } else if (tab === 'anual') {
+    const A = resumenAnual(document.getElementById('sel-año').value);
+    nombre = `resumen-anual-${A.año}`;
+    filas = [['Concepto', 'Importe'],
+      ...A.trims.map((R, i) => [`303 · ${i + 1}T`, R ? n(R.res303) : '']),
+      ['390 · IVA repercutido', n(A.ivaRep)], ['390 · IVA soportado', n(A.ivaSop)], ['390 · Resultado', n(A.res390)],
+      ['Renta · Ingresos', n(A.ing)], ['Renta · Gastos', n(A.gast)], ['Renta · Difícil justificación', n(A.dificil)], ['Renta · Rendimiento neto', n(A.rendNeto)],
+      ['Renta · IRPF estimado', n(A.cuota)], ['Renta · Pagos 130', n(A.pagos130)], ['Renta · Resultado', n(A.renta)], ['Te queda limpio', n(A.queda)]];
+  } else if (tab === 'prevision') {
+    const P = prevision();
+    nombre = 'prevision-3-meses';
+    filas = [['Fecha', 'Concepto', 'Importe', 'Saldo'], ['', 'Saldo de hoy', '', n(P.saldoIni)], ...P.movs.map(m => [m.fecha, m.concepto, n(m.importe), n(m.saldo)])];
   } else if (tab === 'trimestre') {
     const [a, t] = document.getElementById('sel-trim').value.split('-'), R = resumenTrimestre(a, Number(t));
     nombre = `resumen-${t}T-${a}`;
@@ -2472,6 +2742,7 @@ document.getElementById('buscar-gas').oninput = pintarGastos;
 document.getElementById('filtro-gas-cat').onchange = pintarGastos;
 document.getElementById('filtro-gas-periodo').onchange = pintarGastos;
 document.getElementById('sel-trim').onchange = pintarTrimestre;
+document.getElementById('sel-año').onchange = pintarAnual;
 document.getElementById('buscar-fac').oninput = pintarCuentas;
 document.getElementById('filtro-fac-estado').onchange = pintarCuentas;
 document.getElementById('filtro-fac-periodo').onchange = pintarCuentas;
