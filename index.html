@@ -322,6 +322,14 @@
   .aj-tabla input{width:90px;flex:none}
   .aj-tabla td:first-child{white-space:nowrap}
   .aj-nota{margin-top:12px;font-size:12px}
+  .aj-copia{font-size:13px;padding:8px 10px;border-radius:8px;background:var(--panel2)}
+  .aj-copia.late{background:var(--orange-soft);color:var(--orange);font-weight:600}
+  fieldset.parq{border:1px solid var(--line);border-radius:10px;padding:8px 14px 14px;margin:0;display:flex;flex-direction:column;gap:9px;min-width:0}
+  fieldset.parq legend{font-family:var(--display);font-size:19px;letter-spacing:1px;color:var(--lime);padding:0 6px}
+  .parq p{margin:0;font-size:12px}
+  .parq .chk{font-size:13px;color:var(--ink);line-height:1.35;align-items:flex-start}
+  .parq .chk input{margin-top:2px;flex:none}
+  .parq-aviso{background:var(--red-soft);color:var(--red);border-radius:8px;padding:8px 10px;font-size:13px;font-weight:600}
   .aj-pie{justify-content:flex-end;margin-top:20px;gap:10px}
   td.num,th.num{text-align:right;white-space:nowrap}
   td.nw{white-space:nowrap}
@@ -642,6 +650,27 @@ const BONOS_DEF = {
   12: { precio: 360, validez: 90 },
 };
 const ORIGENES  = ['Instagram','Web','Recomendación','Google'];
+/* Cuestionario de aptitud física (PAR-Q): solo sí / no, sin diagnósticos */
+const PARQ = [
+  '¿Algún médico le ha dicho que tiene un problema de corazón o de tensión arterial?',
+  '¿Siente dolor en el pecho en reposo o al hacer actividad física?',
+  '¿Ha perdido el equilibrio por mareos o el conocimiento en los últimos 12 meses?',
+  '¿Tiene diagnosticada alguna enfermedad crónica (diabetes, asma…)?',
+  '¿Toma medicación para alguna enfermedad crónica?',
+  '¿Tiene alguna lesión de huesos, articulaciones o músculos que pueda empeorar con el ejercicio?',
+  '¿Le ha dicho un médico que solo haga ejercicio supervisado por un sanitario?',
+];
+/* Datos de ejemplo: todos firmaron; quien tiene una lesión en la nota respondió "sí" y ya trajo informe */
+const saludSemilla = (nota, fecha) => {
+  const les = /lca|rodilla|hernia|lesi/i.test(nota || '');
+  return { fecha, respuestas: PARQ.map((_, i) => les && i === 5), revisar: les, informe: les, rgpd: fecha, imagen: !les };
+};
+function estadoSalud(c){
+  const s = c.salud;
+  if (!s) return { txt: 'Sin cuestionario', cls: 'b-pendiente' };
+  if (!s.revisar) return { txt: '✓ Apto', cls: 'b-cobrada' };
+  return s.informe ? { txt: '✓ Apto con informe', cls: 'b-renovar' } : { txt: '⚠ Revisar: pedir informe', cls: 'b-perdido' };
+}
 const OBJETIVOS = ['Perder peso','Ganar fuerza','Hipertrofia','Tonificar','Readaptación lesión','Rendimiento deportivo','Running','Postparto','Salud y movilidad'];
 let DIAS_RIESGO = 21;   // se sobrescribe con los Ajustes
 let BONOS = BONOS_DEF;  // se sobrescribe con los Ajustes
@@ -846,7 +875,7 @@ function crearDatosEjemplo(){
 
     clientes.push({
       id, nombre, telefono: tel, email, origen, objetivo, nota, estado,
-      alta: hace(alta),
+      alta: hace(alta), salud: saludSemilla(nota, hace(alta)),
       bono: { sesiones: B, restantes: B - usadas, compra: hace(compraActual), caduca: sumarDias(hace(compraActual), BONOS_DEF[B].validez) },
     });
   });
@@ -894,6 +923,8 @@ function cargar(){
   DB.agenda = DB.agenda || {};
   DB.marcas = DB.marcas || [];
   DB.leads = DB.leads || [];
+  DB.tareas = DB.tareas || [];
+  DB.clientes.forEach(c => { if (!c.salud) c.salud = saludSemilla(c.nota, c.alta); });  // datos de ejemplo antiguos
   DB.ajustes = Object.assign(clonar(AJUSTES_DEF), DB.ajustes || {});
   if (!DB.facturas) DB.facturas = facturasDeVentas(DB.actividades, DB.ajustes.iva);
   if (!DB.gastos) DB.gastos = gastosEjemplo(DB.ajustes.cuotaAutonomos);
@@ -1343,6 +1374,7 @@ function abrirClase(clienteId, citaId = null){
     <div class="db">
       <div class="fase-bar">${FASES.map((f, i) => `<div class="${i === p.faseIdx ? 'on' : i < p.faseIdx ? 'past' : ''}"><b>${f.nombre}</b><small>${i === p.faseIdx ? `${p.enFase} de ${p.deFase}` : ''}</small></div>`).join('')}</div>
       <p class="muted" style="margin:10px 0 16px">Fase <b style="color:var(--ink)">${p.fase}</b>: ${FASES[p.faseIdx].txt}. ${ultima ? `Última clase: ${fmtFecha(ultima.fecha)} (${ultima.items.filter(i => i.ok).length}/${ultima.items.length} ejercicios completados).` : 'Primera clase planificada.'}</p>
+      ${c.salud && c.salud.revisar && !c.salud.informe ? `<div class="alerta" style="margin-bottom:12px">⚠ Cuestionario de salud con algún "sí" y sin informe médico: pídeselo antes de subir la intensidad.</div>` : ''}
       ${p.avisos.map(a => `<div class="alerta" style="margin-bottom:12px">⚠ ${esc(a)}</div>`).join('')}
       <div class="bloque"><span class="bl-t">Calentamiento</span>${esc(p.calentamiento)}</div>
       <div class="bloque"><span class="bl-t">Parte principal <em>(marca si lo completa)</em></span>${p.items.map(fila).join('') || '<div class="muted">Sin ejercicios medibles: registra una marca en su ficha.</div>'}</div>
@@ -1386,7 +1418,7 @@ function abrirClase(clienteId, citaId = null){
 /* =========================================================
    Pintado de vistas
    ========================================================= */
-const TIPO_ACT = { sesion:'Sesión', venta:'Venta', llamada:'Llamada', whatsapp:'WhatsApp', email:'Email', tarea:'Tarea', marca:'Marca', cita:'Cita', cobro:'Cobro' };
+const TIPO_ACT = { sesion:'Sesión', venta:'Venta', llamada:'Llamada', whatsapp:'WhatsApp', email:'Email', tarea:'Tarea', marca:'Marca', cita:'Cita', cobro:'Cobro', salud:'Salud' };
 
 function itemTarea(t){
   const vence = t.fecha < HOY_ISO ? `<span class="late">vencida ${haceTxt(diasDesde(t.fecha))}</span>` : t.fecha === HOY_ISO ? 'hoy' : fmtFecha(t.fecha);
@@ -1972,6 +2004,8 @@ function abrirFicha(id){
         <div><span>Última sesión</span>${u ? haceTxt(diasDesde(u)) : 'Nunca'}</div>
         <div><span>Total facturado</span><b style="color:var(--lime)">${fmtEur(total)}</b></div>
         ${c.nif ? `<div><span>NIF</span>${esc(c.nif)}</div>` : ''}
+        <div><span>Salud (PAR-Q)</span><b class="badge ${estadoSalud(c).cls}">${estadoSalud(c).txt}</b>${c.salud && c.salud.revisar && !c.salud.informe ? ` <button class="btn sm" id="f-informe" style="margin-top:6px">Informe recibido</button>` : ''}</div>
+        <div><span>Protección de datos</span>${c.salud && c.salud.rgpd ? `Firmado el ${fmtFecha(c.salud.rgpd)} · fotos ${c.salud.imagen ? 'sí' : 'no'}` : '<span class="late" style="display:inline;text-transform:none;letter-spacing:0;font-size:inherit;font-weight:600">Sin consentimiento</span>'}</div>
         <div><span>Estado</span>
           <select id="f-estado">${['activo','pausa','perdido'].map(e => `<option value="${e}" ${c.estado===e?'selected':''}>${ETIQUETA[e]}</option>`).join('')}</select></div>
         ${c.nota ? `<div style="grid-column:1/-1"><span>Nota</span>${esc(c.nota)}</div>` : ''}
@@ -2025,6 +2059,8 @@ function abrirFicha(id){
 
   d.querySelector('#f-cerrar').onclick = () => d.close();
   d.querySelector('#f-editar').onclick = () => { d.close(); abrirFormulario(id); };
+  const bi = d.querySelector('#f-informe');
+  if (bi) bi.onclick = () => { c.salud.informe = true; addAct('salud', 0, 'Entrega el informe médico: apto para entrenar'); guardar(); pintar(); toast('Informe médico registrado'); };
   d.querySelector('#f-estado').onchange = e => { c.estado = e.target.value; guardar(); pintar(); };
   d.querySelector('#f-sesion').onclick = () => { if (registrarSesion(c)) { guardar(); pintar(); } };
   d.querySelector('#f-vender').onclick = () => avisoBono(c, true);
@@ -2058,6 +2094,7 @@ function abrirFormulario(id, previo = null, alCrear = null){
   const v = c || previo || {};           // valores con los que se rellena el formulario
   const d = document.getElementById('dlg-form');
   const opt = (arr, v) => arr.map(x => `<option ${x === v ? 'selected' : ''}>${x}</option>`).join('');
+  const s = (c && c.salud) || {};        // cuestionario de salud y consentimiento ya guardados
   d.innerHTML = `
     <div class="dh"><div class="grow"><h2>${c ? 'EDITAR CLIENTE' : previo ? 'ALTA DESDE EL EMBUDO' : 'NUEVO CLIENTE'}</h2></div><button class="btn sm" id="fm-cerrar" aria-label="Cerrar">✕</button></div>
     <div class="db">
@@ -2071,14 +2108,29 @@ function abrirFormulario(id, previo = null, alCrear = null){
         ${c ? '' : `<label>Bono inicial<select name="bono"><option value="">Sin bono por ahora</option>${Object.keys(BONOS).map(k => `<option value="${k}">Bono ${k} sesiones · ${fmtEur(BONOS[k].precio)}</option>`).join('')}</select></label>
         <label>Forma de pago<select name="pago">${METODOS.map(m => `<option>${m}</option>`).join('')}<option value="pendiente">Pendiente de cobro</option></select></label>`}
         <label class="full">Nota (lesiones, horarios, preferencias…)<textarea name="nota" rows="2">${esc(v.nota)}</textarea></label>
+        <fieldset class="full parq"><legend>Cuestionario de salud (PAR-Q)</legend>
+          <p class="muted">Marca solo las preguntas a las que responde <b>sí</b>. No se apuntan diagnósticos.</p>
+          ${PARQ.map((q, i) => `<label class="chk"><input type="checkbox" name="parq${i}" ${s.respuestas && s.respuestas[i] ? 'checked' : ''}> ${q}</label>`).join('')}
+          <div class="parq-aviso ${s.revisar ? '' : 'hidden'}" id="fm-parq-aviso">⚠ Hay algún "sí": pide un informe médico antes de entrenar fuerte.</div>
+        </fieldset>
+        <fieldset class="full parq"><legend>Protección de datos (RGPD)</legend>
+          <label class="chk"><input type="checkbox" name="rgpd" required ${s.rgpd ? 'checked' : ''}> <span>Consiente que ${esc(DB.ajustes.marca)} guarde sus datos de contacto y estas respuestas <b>solo</b> para organizar sus entrenamientos y facturar. Puede pedir verlos, corregirlos o borrarlos cuando quiera. *</span></label>
+          <label class="chk"><input type="checkbox" name="imagen" ${s.imagen ? 'checked' : ''}> Autoriza fotos o vídeos de sus entrenamientos para redes sociales (opcional)</label>
+        </fieldset>
         <div class="full row" style="justify-content:flex-end"><button type="button" class="btn" id="fm-cancel">Cancelar</button><button class="btn pri">Guardar</button></div>
       </form>
     </div>`;
   d.querySelector('#fm-cerrar').onclick = d.querySelector('#fm-cancel').onclick = () => d.close();
+  d.querySelector('#fm').onchange = () => d.querySelector('#fm-parq-aviso').classList.toggle('hidden', !PARQ.some((_, i) => d.querySelector(`[name=parq${i}]`).checked));
   d.querySelector('#fm').onsubmit = e => {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.target));
     const datos = { nombre: f.nombre.trim(), telefono: f.telefono.trim(), email: f.email.trim(), nif: f.nif.trim().toUpperCase(), origen: f.origen, objetivo: f.objetivo, nota: f.nota.trim() };
+    const resp = PARQ.map((_, i) => !!f['parq' + i]);
+    const nuevoSi = resp.some((x, i) => x && !(s.respuestas && s.respuestas[i]));   // algún "sí" que antes no estaba
+    const cambia = !s.respuestas || resp.join() !== s.respuestas.join();
+    datos.salud = { fecha: cambia ? HOY_ISO : s.fecha, respuestas: resp, revisar: resp.some(Boolean),
+                    informe: resp.some(Boolean) && !!s.informe && !nuevoSi, rgpd: s.rgpd || HOY_ISO, imagen: !!f.imagen };
     let cid;
     if (c) { Object.assign(c, datos); cid = c.id; }
     else {
@@ -2089,6 +2141,10 @@ function abrirFormulario(id, previo = null, alCrear = null){
       if (f.bono) venderBono(nuevo, Number(f.bono), f.pago);
     }
     if (alCrear && !c) alCrear(cid);
+    if (nuevoSi) {
+      DB.tareas.push({ id: nextId(DB.tareas), clienteId: cid, fecha: HOY_ISO, texto: 'Pedir informe médico (PAR-Q con algún "sí")', hecha: false });
+      toast('PAR-Q con algún "sí": tarea de pedir informe creada');
+    }
     guardar(); d.close(); pintar(); abrirFicha(cid);
   };
   d.showModal();
@@ -2632,9 +2688,31 @@ function exportarCSV(){
 /* =========================================================
    Ajustes
    ========================================================= */
+/* Copia de seguridad: todo DB en un .json que se puede volver a cargar */
+function descargarCopia(){
+  DB.ultimaCopia = HOY_ISO; guardar();
+  const copia = { app: 'RAW Training CRM', version: CLAVE, fecha: new Date().toISOString(), datos: DB };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(copia)], { type: 'application/json' }));
+  const el = Object.assign(document.createElement('a'), { href: url, download: `copia-${DB.ajustes.marca.replace(/\s+/g, '-').toLowerCase()}-${HOY_ISO}.json` });
+  document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast('Copia descargada'); pintarAjustes();
+}
+function restaurarCopia(archivo){
+  const lector = new FileReader();
+  lector.onload = () => {
+    let j; try { j = JSON.parse(lector.result); } catch (e) { j = null; }
+    const datos = j && j.datos;
+    if (!datos || !Array.isArray(datos.clientes) || !Array.isArray(datos.actividades)) { alert('Ese archivo no es una copia de RAW Training.'); return; }
+    const cuando = j.fecha ? fmtFecha(j.fecha.slice(0, 10)) : 'sin fecha';
+    if (!confirm(`¿Restaurar la copia del ${cuando}? (${datos.clientes.length} clientes, ${(datos.facturas || []).length} facturas)\n\nSe sustituyen TODOS los datos actuales por los de la copia.`)) return;
+    localStorage.setItem(CLAVE, JSON.stringify(datos)); location.reload();
+  };
+  lector.readAsText(archivo);
+}
 function pintarAjustes(){
   const a = DB.ajustes, f = document.getElementById('form-ajustes');
   const campo = (name, label, val, extra = '') => `<label ${extra}>${label}<input name="${name}" value="${esc(val)}"></label>`;
+  const copiaVieja = !DB.ultimaCopia || diasDesde(DB.ultimaCopia) > 30;
   const num = (name, label, val, suf, ayuda = '') => `<label>${label}<div class="suf"><input name="${name}" type="number" min="0" step="any" value="${val}"><span>${suf}</span></div>${ayuda ? `<small>${ayuda}</small>` : ''}</label>`;
   f.innerHTML = `
     <div class="aj-grid">
@@ -2672,6 +2750,12 @@ function pintarAjustes(){
         </div>
       </div>
 
+      <div class="card"><h3>Copia de seguridad</h3>
+        <p class="muted" style="margin:0 0 12px;font-size:13px">Los datos viven en este navegador. Descarga una copia cada mes y guárdala en Drive o en un pendrive, por si cambias de ordenador o se borra el navegador.</p>
+        <div class="aj-copia ${copiaVieja ? 'late' : ''}">Última copia: ${DB.ultimaCopia ? `${fmtFecha(DB.ultimaCopia)} (${haceTxt(diasDesde(DB.ultimaCopia))})` : 'nunca'}${copiaVieja ? ' · toca hacer una' : ''}</div>
+        <div class="row" style="margin-top:12px"><button type="button" class="btn pri" id="aj-descargar">Descargar copia (.json)</button><button type="button" class="btn" id="aj-restaurar">Restaurar una copia…</button><input type="file" id="aj-archivo" accept=".json,application/json" class="hidden"></div>
+      </div>
+
       <div class="card"><h3>Impuestos y cuotas</h3>
         <div class="f">
           ${num('iva', 'IVA de tus servicios', a.iva, '%', 'Modelo 303, trimestral')}
@@ -2686,6 +2770,9 @@ function pintarAjustes(){
     const m = e.target.name && e.target.name.match(/^precio-(\d+)$/);
     if (m) f.querySelector(`[data-ps="${m[1]}"]`).textContent = fmtEur((Number(e.target.value) || 0) / Number(m[1]));
   };
+  f.querySelector('#aj-descargar').onclick = descargarCopia;
+  f.querySelector('#aj-restaurar').onclick = () => f.querySelector('#aj-archivo').click();
+  f.querySelector('#aj-archivo').onchange = e => { if (e.target.files[0]) restaurarCopia(e.target.files[0]); e.target.value = ''; };
   f.querySelector('#aj-defecto').onclick = () => {
     if (!confirm('¿Volver a los ajustes por defecto?')) return;
     DB.ajustes = clonar(AJUSTES_DEF); aplicarAjustes(); guardar(); pintar(); pintarAjustes(); toast('Ajustes restaurados');

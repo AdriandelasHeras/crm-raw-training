@@ -13,6 +13,7 @@ Práctica de *Enterprise Resource Planning* (ESIC): diseñado, construido y publ
 - **Hoy**: agenda del día (se pasa a Google Calendar) con *check-in*, cancelación con o sin aviso, "no vino", reprogramar y deshacer. Aviso de bonos a punto de acabarse con **Renovar ahora**. Clases de prueba de los interesados.
 - **Clases automáticas**: cada cliente sigue un ciclo de 12 sesiones (acumulación, fuerza, intensificación, descarga). La carga sale de su marca y sube si completó la clase anterior. Adapta ejercicios según las lesiones anotadas en su ficha y actualiza sus marcas solo.
 - **Clientes**: 24 fichas con buscador, bono como tarjeta de sellos, progreso con mini gráficas, facturas e historial.
+- **Salud y RGPD**: al dar de alta a un cliente se rellena un cuestionario de aptitud física (PAR-Q, siete preguntas de sí o no) y se firma el consentimiento de protección de datos, con permiso aparte para fotos en redes. Si hay algún "sí", el CRM crea la tarea de pedir informe médico y lo avisa en cada clase hasta que se marca como recibido.
 - **Embudo**: interesados y clases de prueba como protagonistas; clientes y perdidos en una franja compacta. Conversión por canal.
 - **Tareas**: renovar, recuperar, seguimiento y cobrar, generadas automáticamente, con **mensajes de WhatsApp** ya redactados.
 - **Cuentas**:
@@ -23,7 +24,7 @@ Práctica de *Enterprise Resource Planning* (ESIC): diseñado, construido y publ
   - **Resumen anual**: modelo 390 y estimación de la renta (modelo 100) de la actividad.
   - **Previsión de tesorería** a 3 meses: cobros pendientes, renovaciones esperadas, gastos fijos e impuestos.
 - **Google Calendar y Gmail**: cada cita se añade a Google Calendar con un clic (o toda la agenda en un archivo .ics), y las facturas, recordatorios de pago y el cierre del trimestre para la gestoría se envían por Gmail ya redactados. Sin instalar nada ni dar permisos.
-- **Ajustes**: datos fiscales, email de la gestoría, tarifas, regla de cancelación, avisos, IVA, IRPF y cuota de autónomos.
+- **Ajustes**: datos fiscales, email de la gestoría, tarifas, regla de cancelación, avisos, IVA, IRPF y cuota de autónomos. **Copia de seguridad**: descarga todos los datos en un archivo `.json` y lo restaura en cualquier navegador; avisa si hace más de un mes de la última.
 
 ## Cómo está hecho
 
