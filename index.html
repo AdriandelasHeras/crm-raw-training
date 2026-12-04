@@ -40,7 +40,7 @@
   aside .foot{margin-top:auto;color:var(--dim);font-size:11px;padding:0 6px;line-height:1.5}
   aside .foot button{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
 
-  main{padding:28px 32px 60px;max-width:1200px;width:100%}
+  main{padding:28px 32px 60px;max-width:1200px;width:100%;min-width:0}
   .head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
   .head h1{font-family:var(--display);font-weight:400;font-size:56px;line-height:.85;margin:0;letter-spacing:1px}
   .head .date{color:var(--muted);font-size:14px;margin-top:6px}
@@ -62,14 +62,45 @@
   .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
 
   /* ---------- Agenda de hoy ---------- */
-  .slot{display:grid;grid-template-columns:64px 40px 1fr auto;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .slot{display:grid;grid-template-columns:64px 40px 1fr;align-items:center;column-gap:14px;row-gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .slot > .row{grid-column:3/-1;justify-content:flex-start}
   .slot:last-child{border-bottom:0}
   .slot .hora{font-family:var(--display);font-size:26px;color:var(--muted);letter-spacing:.5px}
   .slot.next .hora{color:var(--lime)}
-  .slot.done{opacity:.45}
+  .slot.done .hora,.slot.done .av,.slot.done > div:nth-child(3){opacity:.45}
   .slot .who{font-weight:600;cursor:pointer}
   .slot .who:hover{color:var(--lime)}
   .slot .meta{color:var(--muted);font-size:12px;margin-top:3px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .slot .est{font-size:12px;font-weight:600;white-space:nowrap}
+  .est-ok{color:var(--lime)} .est-warn{color:var(--orange)} .est-gris{color:var(--muted)}
+  .h3-btn{margin-left:auto}
+  .prox{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+  .prox-t{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-right:4px}
+  .prox-i{font-size:12px;background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:4px 10px;cursor:pointer;color:var(--muted)}
+  .prox-i b{color:var(--ink);font-weight:600}
+  .aviso{display:flex;gap:18px;align-items:center;background:var(--orange-soft);border:1px solid var(--orange);border-radius:14px;padding:14px 18px;margin-bottom:20px;flex-wrap:wrap}
+  .aviso-t{display:flex;flex-direction:column;gap:2px;min-width:180px}
+  .aviso-t b{font-family:var(--display);font-size:24px;font-weight:400;letter-spacing:.5px;color:var(--orange)}
+  .aviso-t span{font-size:12px;color:var(--muted)}
+  .aviso-l{display:flex;gap:8px;flex-wrap:wrap;flex:1}
+  .aviso-c{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px 6px 6px;cursor:pointer;color:var(--ink);font:13px var(--body);text-align:left}
+  .aviso-c:hover{border-color:var(--orange)}
+  .aviso-c span{display:flex;flex-direction:column}
+  .aviso-c small{color:var(--muted);font-size:11px}
+  .aviso-c em{font-style:normal;font-size:11px;font-weight:700;color:var(--orange);margin-left:6px;text-transform:uppercase;letter-spacing:.5px}
+  .opciones{display:grid;gap:10px}
+  .opcion{display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;color:var(--ink);font:14px var(--body);cursor:pointer}
+  .opcion:hover{border-color:var(--lime)}
+  .opcion span{font-size:12.5px;color:var(--muted)}
+  .opcion em{font-style:normal;font-weight:700} .opcion em.ok{color:var(--lime)} .opcion em.warn{color:var(--orange)}
+  .alerta{background:var(--orange-soft);color:var(--orange);border-radius:10px;padding:12px 14px;font-weight:600;font-size:14px}
+  .bonos-elegir{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .bono-op{display:flex;flex-direction:column;gap:2px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer}
+  .bono-op input{position:absolute;opacity:0;pointer-events:none}
+  .bono-op:has(input:checked){border-color:var(--lime);box-shadow:0 0 0 1px var(--lime)}
+  .bono-op b{font-size:13px}
+  .bono-op span{font-family:var(--display);font-size:28px;color:var(--lime)}
+  .bono-op small{font-size:11px;color:var(--muted)}
   .nowtag{font-size:10px;font-weight:800;letter-spacing:1px;color:var(--on-lime);background:var(--lime);padding:2px 6px;border-radius:4px}
 
   /* ---------- Avatares ---------- */
@@ -109,6 +140,9 @@
   .b-recuperar{background:var(--orange-soft);color:var(--orange)}
   .b-seguimiento{background:var(--lime-soft);color:var(--lime)}
   .b-manual{background:var(--panel2);color:var(--muted)}
+  .b-cobrar{background:var(--red-soft);color:var(--red)}
+  .b-cobrada{background:var(--lime-soft);color:var(--lime)}
+  .b-pendiente{background:var(--orange-soft);color:var(--orange)}
   .pulse::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;animation:pulse 1.6s ease-in-out infinite}
   @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.7)}}
   @media (prefers-reduced-motion:reduce){.pulse::before{animation:none}}
@@ -183,10 +217,33 @@
   .lead .nota{color:var(--muted);font-size:12px;margin:8px 0 0;line-height:1.4}
   .lead .acc{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
   .lead .acc .btn{padding:5px 9px;font-size:12px}
+  .kanban.k2{grid-template-columns:1fr 1fr;gap:16px}
+  .kanban.k2 .col{min-height:260px;padding:16px}
+  .kanban.k2 .col-h b{font-size:28px}
+  .kanban.k2 .lead{padding:14px}
+  .kanban.k2 .lead .nm{font-size:15px}
+  .chip-warn,.chip-ok,.fecha-prueba{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px}
+  .chip-warn{background:var(--orange-soft);color:var(--orange)}
+  .chip-ok{background:var(--blue-soft);color:var(--blue)}
+  .fecha-prueba{background:var(--lime-soft);color:var(--lime);font-size:13px}
+  .fecha-prueba.hoy{background:var(--lime);color:var(--on-lime)}
+  .fecha-prueba.pasada{background:var(--orange-soft);color:var(--orange)}
+  .cerrados{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+  .col.cz{min-height:0;padding:12px 14px}
+  .cz-h{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:13px}
+  .cz-h span{background:var(--panel2);color:var(--muted);font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px}
+  .chips2{display:flex;flex-wrap:wrap;gap:6px}
+  .mini{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:3px 8px 3px 3px;font-size:12px;cursor:pointer}
+  .mini .av{width:22px;height:22px;font-size:9px}
+  .mini small{color:var(--muted);font-size:11px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mini .reac{background:none;border:0;color:var(--muted);cursor:pointer;font-size:14px;padding:0 2px}
+  .mini .reac:hover{color:var(--lime)}
+  .b-prueba{background:var(--blue-soft);color:var(--blue)}
+  .slot.prueba .hora{color:var(--blue)}
   .canal{display:grid;grid-template-columns:110px 1fr 60px;gap:10px;align-items:center;font-size:13px;margin:8px 0}
   .canal .barra{height:10px;background:var(--panel2);border-radius:99px;overflow:hidden}
   .canal .barra i{display:block;height:100%;background:var(--lime);border-radius:99px}
-  @media (max-width:900px){ .kanban{grid-template-columns:repeat(4,78vw);overflow-x:auto;padding-bottom:8px} .score.s3{grid-template-columns:1fr 1fr} }
+  @media (max-width:900px){ .kanban{grid-template-columns:repeat(4,78vw);overflow-x:auto;padding-bottom:8px} .kanban.k2,.cerrados{grid-template-columns:1fr} .score.s3{grid-template-columns:1fr 1fr} }
 
   /* ---------- WhatsApp ---------- */
   button.wa{background:transparent;border-color:rgba(37,211,102,.45);color:#25d366;display:inline-flex;align-items:center;gap:6px}
@@ -201,6 +258,112 @@
   .chips{display:flex;gap:6px;flex-wrap:wrap}
   .chip{background:var(--panel2);border:1px solid var(--line);color:var(--muted);font:600 12px var(--body);padding:6px 11px;border-radius:99px;cursor:pointer}
   .chip.on{background:var(--lime);border-color:var(--lime);color:var(--on-lime)}
+  .aj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:20px;align-items:start}
+  .aj-grid .f{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .aj-grid .f .full{grid-column:1/-1}
+  .aj-grid label{display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+  .aj-grid label small{font-size:11px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--dim)}
+  .aj-grid input{width:100%;min-width:0}
+  .suf{display:flex;align-items:center;gap:8px}
+  .suf input{flex:1;min-width:60px}
+  .suf span{font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted);white-space:nowrap}
+  .aj-tabla{width:100%;border-collapse:collapse}
+  .aj-tabla th,.aj-tabla td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line)}
+  .aj-tabla th{background:none}
+  .aj-tabla input{width:90px;flex:none}
+  .aj-tabla td:first-child{white-space:nowrap}
+  .aj-nota{margin-top:12px;font-size:12px}
+  .aj-pie{justify-content:flex-end;margin-top:20px;gap:10px}
+  td.num,th.num{text-align:right;white-space:nowrap}
+  td.nw{white-space:nowrap}
+  .tabla-fac{overflow-x:auto}
+  .tabla-fac th{white-space:nowrap}
+  .tabla-fac td,.tabla-fac th{padding-left:12px;padding-right:12px}
+  td.acc{text-align:right;white-space:nowrap}
+  td.acc .btn{margin-left:6px}
+  tfoot td{border-top:2px solid var(--line);background:var(--thead)}
+  .mono{font-variant-numeric:tabular-nums;letter-spacing:.3px;white-space:nowrap}
+  .clic{cursor:pointer}
+  .clic:hover{background:var(--panel2)}
+  .pago{display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+  .fac-mini li{gap:10px;font-size:13px}
+  .fac-mini .muted{font-size:12px;white-space:nowrap}
+  .cobro-total{font-family:var(--display);font-size:54px;color:var(--lime);line-height:1;margin-bottom:12px}
+  .metodos{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .metodos .opcion{align-items:center}
+  /* Factura en papel */
+  #dlg-factura{width:min(820px,96vw)}
+  .papel{background:#fff;color:#1a1a1a;margin:22px;padding:40px 44px;border-radius:6px;font-size:13px;line-height:1.5}
+  .p-top{display:flex;justify-content:space-between;gap:20px;border-bottom:3px solid #1a1a1a;padding-bottom:18px}
+  .p-marca{font-family:var(--display);font-size:34px;line-height:1;letter-spacing:1px;margin-bottom:6px}
+  .p-num{text-align:right}
+  .p-tipo{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#666}
+  .p-n{font-family:var(--display);font-size:28px;line-height:1.1}
+  .p-cli{margin:22px 0;display:flex;flex-direction:column}
+  .p-cli span{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#666}
+  .p-tabla{width:100%;border-collapse:collapse}
+  .p-tabla th{background:#f1f1f1;color:#333;font-size:11px;letter-spacing:1px;text-transform:uppercase;padding:10px;text-align:left}
+  .p-tabla td{padding:12px 10px;border-bottom:1px solid #ddd;color:#1a1a1a;background:#fff}
+  .p-tabla .num{text-align:right}
+  .p-tot{margin:18px 0 0 auto;width:280px}
+  .p-tot div{display:flex;justify-content:space-between;padding:5px 0}
+  .p-tot span{color:#555}
+  .p-tot .big{border-top:2px solid #1a1a1a;margin-top:6px;padding-top:10px;font-size:18px;font-weight:800}
+  .p-tot .big span{color:#1a1a1a}
+  .p-pie{margin-top:32px;padding-top:14px;border-top:1px solid #ddd;color:#666;font-size:11.5px}
+  @media print{
+    @page{margin:12mm}
+    body{background:#fff}
+    .app,dialog:not(#dlg-factura),.toast{display:none!important}
+    #dlg-factura{position:static;border:0;width:auto;max-height:none;background:#fff;overflow:visible}
+    #dlg-factura::backdrop{display:none}
+    .no-print{display:none!important}
+    .papel{margin:0;padding:0}
+  }
+  .tabs{display:flex;gap:4px;margin:0 0 18px;border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+  .tabs button{background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);font:600 14px var(--body);padding:10px 14px;cursor:pointer;white-space:nowrap;margin-bottom:-1px}
+  .tabs button:hover{color:var(--ink)}
+  .tabs button.on{color:var(--ink);border-bottom-color:var(--lime)}
+  .grid2.trim{margin-bottom:20px}
+  .trim .canal{grid-template-columns:140px 1fr 70px}
+  .trim .canal b{text-align:right}
+  .lin{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .lin span{color:var(--muted)}
+  .lin b{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+  .lin.sub b{color:var(--ink);font-weight:800}
+  .lin.tot{border:0;padding-top:16px;align-items:baseline}
+  .lin.tot span{color:var(--ink);font-weight:700}
+  .lin.tot b{font-family:var(--display);font-size:38px;font-weight:400;color:var(--lime);line-height:1}
+  .lin.tot.warn b{color:var(--orange)}
+  .nota{font-size:12px;margin:8px 0 0}
+  .aviso-fiscal{background:var(--blue-soft);color:var(--blue);border-radius:12px;padding:12px 16px;margin-bottom:20px;font-size:14px}
+  .aviso-fiscal.urge{background:var(--orange-soft);color:var(--orange)}
+  .g-meses{width:100%;height:auto;display:block}
+  .g-eje{fill:var(--muted);font:11px var(--body)}
+  .leyenda{display:flex;gap:18px;margin-top:8px;font-size:12px;color:var(--muted)}
+  .leyenda i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+  #dlg-clase{width:min(760px,96vw)}
+  .fase-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+  .fase-bar div{background:var(--panel2);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;border:1px solid var(--line)}
+  .fase-bar b{font-size:12px;font-weight:700;color:var(--muted)}
+  .fase-bar small{font-size:11px;color:var(--on-lime);min-height:13px}
+  .fase-bar .past{opacity:.55}
+  .fase-bar .on{background:var(--lime);border-color:var(--lime)}
+  .fase-bar .on b{color:var(--on-lime)}
+  .bloque{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px;font-size:14px}
+  .bl-t{display:block;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .bl-t em{font-style:normal;font-weight:400;text-transform:none;letter-spacing:0}
+  .ej-fila{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .ej-fila:last-child{border-bottom:0}
+  .ej-info{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .ej-pres{font-family:var(--display);font-size:24px;color:var(--lime);letter-spacing:.5px;line-height:1.1}
+  .motivo{font-size:12px;font-weight:600}
+  .m-up{color:var(--lime)} .m-eq{color:var(--orange)} .m-down2{color:var(--blue)} .m-info{color:var(--muted)}
+  .ej-ok{display:flex;gap:0;flex:none}
+  .okb{background:var(--panel2);border:1px solid var(--line);color:var(--muted);font:600 12px var(--body);padding:7px 10px;cursor:pointer}
+  .okb:first-child{border-radius:8px 0 0 8px} .okb:last-child{border-radius:0 8px 8px 0;border-left:0}
+  .okb.on[data-v="1"]{background:var(--lime);border-color:var(--lime);color:var(--on-lime)}
+  .okb.on[data-v="0"]{background:var(--orange);border-color:var(--orange);color:#fff}
   .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--lime);color:var(--on-lime);font-weight:700;padding:10px 18px;border-radius:99px;z-index:100;font-size:13px}
 
   /* ---------- Móvil: barra inferior tipo app ---------- */
@@ -215,7 +378,21 @@
     .head h1{font-size:44px}
     .score{grid-template-columns:repeat(2,1fr)}
     .score .val{font-size:46px}
-    .grid2{grid-template-columns:1fr}
+    .grid2,.aj-grid,.aj-grid .f{grid-template-columns:1fr}
+    .slot{grid-template-columns:52px 36px 1fr;row-gap:8px}
+    .slot .hora{font-size:22px}
+    .slot > .row{grid-column:2/-1;justify-content:flex-end}
+    .bonos-elegir{grid-template-columns:1fr}
+    .metodos{grid-template-columns:1fr 1fr}
+    .fase-bar{grid-template-columns:1fr 1fr}
+    .ej-fila{flex-direction:column;align-items:flex-start}
+    .papel{margin:10px;padding:22px 18px}
+    .p-top{flex-direction:column}
+    .p-num{text-align:left}
+    .p-tot{width:100%}
+    .fac-mini li{flex-wrap:wrap}
+    .aviso-t b{font-size:20px}
+    .aj-grid{grid-template-columns:1fr}
     .hide-m{display:none}
     form.f{grid-template-columns:1fr}
   }
@@ -226,7 +403,7 @@
   <aside>
     <div class="brand">
       <div class="logo">R</div>
-      <div><b>RAW TRAINING</b><small>Marta Gil · Entrenadora personal</small></div>
+      <div><b id="brand-marca">RAW TRAINING</b><small id="brand-sub">Marta Gil · Entrenadora personal</small></div>
     </div>
     <nav>
       <button data-v="hoy" class="on">
@@ -237,6 +414,10 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg>Embudo</button>
       <button data-v="tareas">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Tareas<span class="count" id="nav-count"></span></button>
+      <button data-v="cuentas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>Cuentas</button>
+      <button data-v="ajustes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</button>
     </nav>
     <div class="foot">Datos 100 % ficticios.<br>Los cambios se guardan en este navegador.<br><button id="btn-reset">Restaurar datos de ejemplo</button></div>
   </aside>
@@ -246,10 +427,12 @@
     <section id="v-hoy">
       <div class="head"><div><h1>HOY</h1><div class="date" id="hoy-fecha"></div></div></div>
       <div class="score" id="kpis"></div>
+      <div id="aviso-bonos"></div>
       <div class="grid2">
         <div class="card">
-          <h3>Agenda de hoy <span class="n" id="agenda-n"></span></h3>
+          <h3>Agenda de hoy <span class="n" id="agenda-n"></span><button class="btn sm h3-btn" id="btn-cita">+ Cita</button></h3>
           <div id="agenda"></div>
+          <div id="proximas"></div>
         </div>
         <div class="card">
           <h3>Qué hay que hacer <span class="n" id="urg-n"></span></h3>
@@ -268,7 +451,7 @@
         <select id="filtro-estado">
           <option value="">Todos los estados</option>
           <option value="activo">Activos</option>
-          <option value="riesgo">En riesgo (+21 días sin venir)</option>
+          <option value="riesgo" id="opt-riesgo">En riesgo (+21 días sin venir)</option>
           <option value="pausa">En pausa</option>
           <option value="perdido">Perdidos</option>
         </select>
@@ -283,13 +466,14 @@
     <section id="v-embudo" class="hidden">
       <div class="head"><div><h1>EMBUDO</h1><div class="date">De interesado a cliente: quién llega, quién se apunta y por qué se pierden</div></div>
         <button class="btn pri" id="btn-lead">+ Nuevo interesado</button></div>
-      <div class="score s3" id="kpis-embudo"></div>
-      <div class="kanban" id="kanban"></div>
+      <div class="score" id="kpis-embudo"></div>
+      <div class="kanban k2" id="kanban"></div>
+      <div class="cerrados" id="cerrados"></div>
       <div class="card" style="margin-top:20px">
         <h3>Conversión por canal <span class="n">de los interesados ya cerrados, cuántos se apuntan</span></h3>
         <div id="canales"></div>
       </div>
-      <p class="muted" style="margin-top:14px">Arrastra las tarjetas entre columnas o usa los botones. Al pasar un interesado a <b>Cliente</b> se crea su ficha automáticamente.</p>
+      <p class="muted" style="margin-top:14px">Arrastra las tarjetas o usa los botones. Al agendar la <b>clase de prueba</b> aparece en la agenda de Hoy; si <b>se apunta</b>, se crea su ficha y puedes venderle el bono con su factura en el mismo paso.</p>
     </section>
 
     <!-- TAREAS -->
@@ -301,11 +485,64 @@
           <option value="Renovar">Renovar bono</option>
           <option value="Recuperar">Recuperar cliente</option>
           <option value="Seguimiento">Seguimiento cliente nuevo</option>
+          <option value="Cobrar">Cobros pendientes</option>
           <option value="Manual">Tareas manuales</option>
         </select>
       </div>
       <div class="card"><ul class="list" id="lista-tareas"></ul></div>
       <p class="muted" style="margin-top:14px">Las tareas de <b>Renovar</b>, <b>Recuperar</b> y <b>Seguimiento</b> las genera el CRM automáticamente a partir de los bonos y las visitas. Las <b>manuales</b> se crean desde la ficha del cliente.</p>
+    </section>
+
+    <!-- CUENTAS -->
+    <section id="v-cuentas" class="hidden">
+      <div class="head"><div><h1>CUENTAS</h1><div class="date">Facturas, gastos e impuestos de tu actividad como autónoma</div></div>
+        <button class="btn" id="btn-csv">⬇ Exportar a Excel (CSV)</button></div>
+      <div class="score" id="kpis-cuentas"></div>
+      <div class="tabs" id="tabs-cuentas">
+        <button data-tab="facturas" class="on">Facturas</button>
+        <button data-tab="gastos">Gastos</button>
+        <button data-tab="trimestre">Impuestos y resultados</button>
+      </div>
+
+      <div id="c-facturas">
+        <div class="toolbar">
+          <input type="search" id="buscar-fac" placeholder="Buscar por número, cliente o concepto…">
+          <select id="filtro-fac-estado"><option value="">Cobradas y pendientes</option><option value="cobrada">Cobradas</option><option value="pendiente">Pendientes de cobro</option></select>
+          <select id="filtro-fac-periodo"><option value="mes">Este mes</option><option value="trimestre" selected>Este trimestre</option><option value="año">Este año</option><option value="">Todo</option></select>
+        </div>
+        <div class="table tabla-fac"><table>
+          <thead><tr><th>Nº factura</th><th class="hide-m">Fecha</th><th>Cliente · concepto</th><th class="num hide-m">Base</th><th class="num hide-m">IVA</th><th class="num">Total</th><th>Estado</th><th></th></tr></thead>
+          <tbody id="tabla-facturas"></tbody>
+          <tfoot id="pie-facturas"></tfoot>
+        </table></div>
+        <p class="muted" style="margin-top:14px">Cada bono vendido genera su factura automáticamente. Precios con IVA incluido: el CRM desglosa base e IVA. Sin NIF del cliente se emite <b>factura simplificada</b>.</p>
+      </div>
+
+      <div id="c-gastos" class="hidden">
+        <div class="toolbar">
+          <input type="search" id="buscar-gas" placeholder="Buscar por proveedor o concepto…">
+          <select id="filtro-gas-cat"><option value="">Todas las categorías</option></select>
+          <select id="filtro-gas-periodo"><option value="mes">Este mes</option><option value="trimestre" selected>Este trimestre</option><option value="año">Este año</option><option value="">Todo</option></select>
+          <button class="btn pri" id="btn-gasto">+ Nuevo gasto</button>
+        </div>
+        <div class="table tabla-fac"><table>
+          <thead><tr><th class="hide-m">Fecha</th><th>Proveedor · concepto</th><th>Categoría</th><th class="num hide-m">Base</th><th class="num hide-m">IVA</th><th class="num">Total</th><th></th></tr></thead>
+          <tbody id="tabla-gastos"></tbody>
+          <tfoot id="pie-gastos"></tfoot>
+        </table></div>
+        <p class="muted" style="margin-top:14px">Apunta aquí los tickets y facturas de tus gastos del negocio. Su IVA se resta del que cobras (modelo 303) y su base reduce tu beneficio para el IRPF (modelo 130).</p>
+      </div>
+
+      <div id="c-trimestre" class="hidden">
+        <div class="toolbar"><select id="sel-trim"></select></div>
+        <div id="trim-cont"></div>
+      </div>
+    </section>
+
+    <!-- AJUSTES -->
+    <section id="v-ajustes" class="hidden">
+      <div class="head"><div><h1>AJUSTES</h1><div class="date">Tu negocio, tus tarifas y tus reglas. Pensado para un solo autónomo</div></div></div>
+      <form id="form-ajustes"></form>
     </section>
   </main>
 </div>
@@ -313,6 +550,9 @@
 <dialog id="dlg-ficha"></dialog>
 <dialog id="dlg-form"></dialog>
 <dialog id="dlg-wa"></dialog>
+<dialog id="dlg-cita"></dialog>
+<dialog id="dlg-factura"></dialog>
+<dialog id="dlg-clase"></dialog>
 
 <script>
 /* =========================================================
@@ -327,6 +567,8 @@ const hace = n => sumarDias(HOY_ISO, -n);
 const diasDesde = s => Math.round((HOY - parse(s)) / 86400000);
 const fmtFecha = s => parse(s).toLocaleDateString('es-ES', {day:'numeric', month:'short', year:'numeric'});
 const fmtEur = n => n.toLocaleString('es-ES', {style:'currency', currency:'EUR', maximumFractionDigits:0});
+const fmtEur2 = n => n.toLocaleString('es-ES', {style:'currency', currency:'EUR', minimumFractionDigits:2, maximumFractionDigits:2});
+const r2 = n => Math.round(n * 100) / 100;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const haceTxt = n => n === 0 ? 'hoy' : n === 1 ? 'ayer' : `hace ${n} días`;
 const sinAcentos = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -334,14 +576,90 @@ const sinAcentos = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ
 /* =========================================================
    Catálogo del negocio
    ========================================================= */
-const BONOS = {
+const BONOS_DEF = {
   4:  { precio: 140, validez: 30 },
   8:  { precio: 260, validez: 60 },
   12: { precio: 360, validez: 90 },
 };
 const ORIGENES  = ['Instagram','Web','Recomendación','Google'];
-const OBJETIVOS = ['Perder peso','Ganar fuerza','Tonificar','Readaptación lesión','Preparar oposiciones','Correr maratón','Postparto','Salud y movilidad'];
-const DIAS_RIESGO = 21;
+const OBJETIVOS = ['Perder peso','Ganar fuerza','Hipertrofia','Tonificar','Readaptación lesión','Rendimiento deportivo','Running','Postparto','Salud y movilidad'];
+let DIAS_RIESGO = 21;   // se sobrescribe con los Ajustes
+let BONOS = BONOS_DEF;  // se sobrescribe con los Ajustes
+
+/* Ajustes del negocio: un solo autónomo. Datos fiscales ficticios. */
+const AJUSTES_DEF = {
+  marca: 'RAW Training', titular: 'Marta Gil Sánchez', nif: '12345678Z',
+  direccion: 'C/ del Ejemplo 14, local 2 · 28015 Madrid', telefono: '600 000 000', email: 'hola@rawtraining.example',
+  actividad: 'Entrenamiento personal (IAE 967.2)',
+  bonos: { 4: { precio: 140, validez: 30 }, 8: { precio: 260, validez: 60 }, 12: { precio: 360, validez: 90 } },
+  horasCancelar: 24,   // cancelar con más antelación no gasta sesión
+  avisoSesiones: 1,    // avisar de renovar cuando queden estas sesiones o menos
+  avisoDias: 7,        // ...o cuando el bono caduque en estos días
+  diasRiesgo: 21,      // días sin venir para considerar que "no vuelve"
+  iva: 21,             // % IVA (precios con IVA incluido)
+  irpf130: 20,         // % pago fraccionado del IRPF (modelo 130)
+  cuotaAutonomos: 80,  // € al mes (tarifa plana)
+};
+const clonar = o => JSON.parse(JSON.stringify(o));
+const METODOS = ['Bizum','Tarjeta','Efectivo','Transferencia'];
+
+/* Crea una factura en la lista dada. Numeración correlativa por año: 2026-001, 2026-002…
+   Los precios llevan el IVA incluido, así que se desglosa: base = total / (1 + IVA). */
+function hacerFactura(lista, { clienteId, fecha, concepto, total, metodo, actId, ivaPct }){
+  const año = fecha.slice(0, 4);
+  const n = lista.filter(f => f.num.startsWith(año)).length + 1;
+  const base = r2(total / (1 + ivaPct / 100));
+  const pendiente = !metodo || metodo === 'pendiente';
+  const f = { id: lista.reduce((m, x) => Math.max(m, x.id), 0) + 1, num: `${año}-${String(n).padStart(3, '0')}`, fecha, clienteId, concepto,
+    base, ivaPct, iva: r2(total - base), total, estado: pendiente ? 'pendiente' : 'cobrada', metodo: pendiente ? null : metodo, cobro: pendiente ? null : fecha, actId };
+  lista.push(f);
+  return f;
+}
+/* Gastos del autónomo. IVA soportado por categoría (0 = sin IVA, p. ej. seguros o la cuota de autónomos) */
+const CATEGORIAS_GASTO = {
+  'Alquiler de sala': 21, 'Material deportivo': 21, 'Gestoría': 21, 'Publicidad': 21, 'Teléfono e internet': 21,
+  'Software y apps': 21, 'Formación': 21, 'Seguro RC': 0, 'Cuota de autónomos': 0, 'Otros': 21,
+};
+function hacerGasto(lista, { fecha, categoria, proveedor, concepto, base, ivaPct }){
+  const iva = r2(base * ivaPct / 100);
+  const g = { id: lista.reduce((m, x) => Math.max(m, x.id), 0) + 1, fecha, categoria, proveedor, concepto, base: r2(base), ivaPct, iva, total: r2(base + iva) };
+  lista.push(g); return g;
+}
+/* Gastos de ejemplo de los últimos 15 meses (todos ficticios) */
+function gastosEjemplo(cuota){
+  const lista = [], MAT = ['Kettlebells y bandas elásticas','Esterillas, combas y conos','TRX y balón medicinal','Mancuernas ajustables'];
+  for (let m = -15; m <= 0; m++) {
+    const d0 = new Date(HOY.getFullYear(), HOY.getMonth() + m, 1);
+    const dia = n => { const d = new Date(d0); d.setDate(n); return iso(d); };
+    const add = (n, categoria, proveedor, concepto, base, ivaPct = CATEGORIAS_GASTO[categoria]) => {
+      const fecha = dia(n); if (fecha <= HOY_ISO) hacerGasto(lista, { fecha, categoria, proveedor, concepto, base, ivaPct });
+    };
+    add(1, 'Alquiler de sala', 'Box Ejemplo S.L.', 'Alquiler de horas de sala', 350);
+    add(3, 'Software y apps', 'App de reservas', 'Suscripción mensual', 15);
+    add(5, 'Gestoría', 'Gestoría Ejemplo', 'Cuota mensual de gestoría', 60);
+    add(8, 'Teléfono e internet', 'Operadora Ejemplo', 'Móvil y fibra (50 % uso profesional)', 25);
+    add(12, 'Publicidad', 'Instagram Ads', 'Anuncios en Instagram', 40 + ((m + 30) % 3) * 15);
+    add(28, 'Cuota de autónomos', 'Seguridad Social', 'Cuota RETA', cuota);
+    if (d0.getMonth() === 0) add(10, 'Seguro RC', 'Aseguradora Ejemplo', 'Seguro de responsabilidad civil profesional', 180);
+    if ((m + 30) % 4 === 0) add(18, 'Material deportivo', 'Tienda deportiva Ejemplo', MAT[((m + 30) / 4) % 4], 160 + ((m + 30) % 3) * 50);
+    if (m === -5) add(20, 'Formación', 'Escuela de entrenadores Ejemplo', 'Curso de readaptación de lesiones', 250);
+  }
+  return lista;
+}
+
+/* Facturas de ejemplo a partir de las ventas: casi todas cobradas; algunas recientes, pendientes */
+function facturasDeVentas(actividades, ivaPct){
+  const lista = [], ventas = actividades.filter(a => a.tipo === 'venta').sort((a, b) => a.fecha.localeCompare(b.fecha) || a.id - b.id);
+  const ultimaDe = {}; ventas.forEach(a => ultimaDe[a.clienteId] = a.id);
+  ventas.forEach(a => {
+    // pendiente solo la última venta de algunos clientes, si es de los últimos 12 días
+    const pendiente = ultimaDe[a.clienteId] === a.id && diasDesde(a.fecha) <= 12 && a.clienteId % 2 === 0;
+    const metodo = pendiente ? 'pendiente' : METODOS[(a.clienteId * 3 + a.id) % 4 === 3 ? 2 : (a.clienteId + a.id) % 2];
+    const concepto = a.nota.replace(/^Bono (\d+) sesiones.*/, 'Bono $1 sesiones de entrenamiento personal');
+    hacerFactura(lista, { clienteId: a.clienteId, fecha: a.fecha, concepto, total: a.importe, metodo, actId: a.id, ivaPct });
+  });
+  return lista;
+}
 const HORAS = ['07:30','09:00','10:30','12:00','16:30','18:00','19:00','20:30'];
 const AVATAR_COLORES = ['#c6ff00','#5cc8ff','#ff6b1a','#b69cff','#ffd23f','#4ef0b4','#ff7eb6','#e8e8e8'];
 
@@ -355,27 +673,27 @@ const SEMILLA = [
   ['Lucía Fernández Ruiz',    'Instagram',     'Perder peso',          300,  2, 4,  8, 5, 'activo',  ''],
   ['Javier Moreno Gil',       'Recomendación', 'Ganar fuerza',         420,  1, 3, 12, 1, 'activo',  'Prefiere sesiones a primera hora'],
   ['Carmen Navarro Díaz',     'Web',           'Readaptación lesión',  120,  5, 7,  4, 0, 'activo',  'Operada de LCA rodilla derecha'],
-  ['Pablo Jiménez Ortega',    'Google',        'Preparar oposiciones',  90,  3, 3, 12, 7, 'activo',  'Oposiciones a bombero en marzo'],
-  ['Elena Romero Castillo',   'Instagram',     'Tonificar',            200, 26, 7,  8, 3, 'activo',  ''],
+  ['Pablo Jiménez Ortega',    'Google',        'Rendimiento deportivo', 90,  3, 3, 12, 7, 'activo',  'Juega al pádel en competición: potencia y resistencia'],
+  ['Elena Romero Castillo',   'Instagram',     'Hipertrofia',          200, 26, 7,  8, 3, 'activo',  ''],
   ['Sergio Alonso Vega',      'Recomendación', 'Ganar fuerza',         500,  4, 4, 12, 2, 'activo',  ''],
   ['Marta Gutiérrez León',    'Web',           'Perder peso',           60,  2, 5,  8, 6, 'activo',  ''],
-  ['David Torres Molina',     'Instagram',     'Correr maratón',       150, 34, 7,  8, 2, 'activo',  'Maratón de Valencia en diciembre'],
+  ['David Torres Molina',     'Instagram',     'Running',              150, 34, 7,  8, 2, 'activo',  'Prepara la maratón de Valencia en diciembre'],
   ['Ana Ramírez Serrano',     'Recomendación', 'Salud y movilidad',    700,  6, 7,  4, 1, 'activo',  '68 años, trabajar equilibrio'],
   ['Raúl Domínguez Prieto',   'Google',        'Perder peso',          250, 70, 7,  8, 0, 'perdido', 'Dejó de contestar en verano'],
   ['Laura Vázquez Herrera',   'Instagram',     'Postparto',             45,  3, 4,  8, 4, 'activo',  'Bebé de 6 meses, horario de mañanas'],
   ['Miguel Ángel Ruiz Campos','Web',           'Ganar fuerza',         380, 95, 5, 12, 0, 'perdido', 'Se apuntó a un gimnasio low cost'],
   ['Cristina Blanco Méndez',  'Recomendación', 'Tonificar',            110,  1, 3, 12, 9, 'activo',  ''],
-  ['Adrián Castro Peña',      'Instagram',     'Preparar oposiciones',  10,  3, 3,  8, 6, 'activo',  'Cliente nuevo'],
+  ['Adrián Castro Peña',      'Instagram',     'Rendimiento deportivo', 10,  3, 3,  8, 6, 'activo',  'Cliente nuevo, juega al fútbol regional'],
   ['Isabel Ortiz Rubio',      'Google',        'Salud y movilidad',    330, 12, 7,  4, 2, 'pausa',   'De viaje por trabajo hasta enero'],
   ['Hugo Sanz Marín',         'Recomendación', 'Ganar fuerza',           8,  1, 3, 12,10, 'activo',  'Cliente nuevo, viene por Sergio Alonso'],
   ['Paula Iglesias Nieto',    'Instagram',     'Perder peso',          180, 23, 5,  8, 3, 'activo',  ''],
   ['Fernando Medina Rojas',   'Web',           'Readaptación lesión',   75,  2, 4,  8, 1, 'activo',  'Hernia discal L5, evitar cargas axiales'],
   ['Nuria Garrido Cano',      'Recomendación', 'Tonificar',            600, 50, 7,  4, 0, 'perdido', ''],
-  ['Óscar Santos Lozano',     'Google',        'Correr maratón',       140,  4, 4,  8, 4, 'activo',  ''],
+  ['Óscar Santos Lozano',     'Google',        'Running',              140,  4, 4,  8, 4, 'activo',  ''],
   ['Sara Cortés Guerrero',    'Instagram',     'Postparto',             95,  2, 5,  4, 2, 'activo',  ''],
   ['Iván Delgado Reyes',      'Web',           'Perder peso',          220,  8, 7,  8, 4, 'activo',  ''],
   ['Beatriz Morales Pascual', 'Recomendación', 'Salud y movilidad',    400,  3, 7,  4, 3, 'activo',  ''],
-  ['Tomás Herrero Fuentes',   'Instagram',     'Ganar fuerza',         130, 18, 6, 12, 5, 'activo',  ''],
+  ['Tomás Herrero Fuentes',   'Instagram',     'Hipertrofia',          130, 18, 6, 12, 5, 'activo',  ''],
 ];
 
 /* Ejercicios que se miden. menos:true = cuanto más bajo, mejor (tiempos, peso corporal) */
@@ -397,8 +715,9 @@ const POR_OBJETIVO = {
   'Perder peso':          ['Peso corporal','Burpees en 1 min'],
   'Tonificar':            ['Plancha','Sentadilla'],
   'Readaptación lesión':  ['Puente glúteo 1 pierna','Sentadilla'],
-  'Preparar oposiciones': ['Dominadas','1000 m carrera'],
-  'Correr maratón':       ['5 km carrera'],
+  'Hipertrofia':          ['Press banca','Sentadilla','Dominadas'],
+  'Rendimiento deportivo':['Dominadas','1000 m carrera','Burpees en 1 min'],
+  'Running':              ['5 km carrera','1000 m carrera'],
   'Postparto':            ['Plancha','Puente glúteo 1 pierna'],
   'Salud y movilidad':    ['Levantarse silla 30 s','Plancha'],
 };
@@ -414,10 +733,10 @@ const BASE_MARCA = {
 const LEADS_SEMILLA = [
   ['Rocío Peña Lara',       'Instagram',     'Tonificar',            'interesado',  1, 'Preguntó precios por DM tras ver un reel'],
   ['Marcos Vidal Sáez',     'Web',           'Perder peso',          'interesado',  3, 'Rellenó el formulario de la web, quiere empezar en enero'],
-  ['Alba Crespo Moya',      'Google',        'Correr maratón',       'interesado',  6, 'Busca plan para su primera media maratón'],
-  ['Diego Fuentes Calvo',   'Recomendación', 'Ganar fuerza',         'prueba',      4, 'Amigo de Javier Moreno. Clase de prueba el jueves'],
-  ['Irene Soler Bravo',     'Instagram',     'Postparto',            'prueba',      2, 'Clase de prueba mañana a las 10:30'],
-  ['Adrián Castro Peña',    'Instagram',     'Preparar oposiciones', 'cliente',    14, 'Vio un vídeo de preparación física para oposiciones', 14],
+  ['Alba Crespo Moya',      'Google',        'Running',              'interesado',  6, 'Busca plan para su primera media maratón'],
+  ['Diego Fuentes Calvo',   'Recomendación', 'Ganar fuerza',         'prueba',      4, 'Amigo de Javier Moreno, quiere ganar fuerza para el pádel'],
+  ['Irene Soler Bravo',     'Instagram',     'Postparto',            'prueba',      2, 'Bebé de 8 meses, solo puede por las mañanas'],
+  ['Adrián Castro Peña',    'Instagram',     'Rendimiento deportivo','cliente',    14, 'Vio un reel de entrenamiento para futbolistas', 14],
   ['Hugo Sanz Marín',       'Recomendación', 'Ganar fuerza',         'cliente',    10, 'Viene recomendado por Sergio Alonso', 16],
   ['Laura Vázquez Herrera', 'Instagram',     'Postparto',            'cliente',    50, 'Escribió por Instagram tras dar a luz', 11],
   ['Jorge Lozano Ibáñez',   'Google',        'Perder peso',          'perdido',    20, 'Motivo: le pareció caro. Prefirió un gimnasio low cost'],
@@ -454,7 +773,7 @@ function crearDatosEjemplo(){
     for (let j = inicioActual - B; j > -B; j -= B) compras.push(ses[Math.max(j, 0)]);
 
     act(id, hace(alta), 'whatsapp', 0, `Primer contacto vía ${origen}`);
-    compras.reverse().forEach(d => act(id, hace(d), 'venta', BONOS[B].precio, `Bono ${B} sesiones`));
+    compras.reverse().forEach(d => act(id, hace(d), 'venta', BONOS_DEF[B].precio, `Bono ${B} sesiones`));
     ses.forEach(d => act(id, hace(d), 'sesion', 0, 'Sesión de entrenamiento'));
     if (estado === 'perdido') act(id, hace(Math.max(ultima - 20, 1)), 'llamada', 0, 'Llamada de recuperación: no contesta');
 
@@ -466,7 +785,7 @@ function crearDatosEjemplo(){
     clientes.push({
       id, nombre, telefono: tel, email, origen, objetivo, nota, estado,
       alta: hace(alta),
-      bono: { sesiones: B, restantes: B - usadas, compra: hace(compraActual), caduca: sumarDias(hace(compraActual), BONOS[B].validez) },
+      bono: { sesiones: B, restantes: B - usadas, compra: hace(compraActual), caduca: sumarDias(hace(compraActual), BONOS_DEF[B].validez) },
     });
   });
 
@@ -493,13 +812,19 @@ function crearDatosEjemplo(){
     const n = String(10000000 + ((i + 40) * 7919 * 131) % 89999999);
     return { id: i + 1, nombre, telefono: `6${n.slice(0,2)} ${n.slice(2,5)} ${n.slice(5,8)}`, origen, objetivo, etapa, fecha: hace(dias), cambio: hace(Math.max(0, dias - 3)), nota, clienteId: clienteId || null };
   });
-  return { version: 4, clientes, actividades, tareas, hechas: {}, agenda: {}, marcas, leads };
+  const facturas = facturasDeVentas(actividades, AJUSTES_DEF.iva);
+  // Clases de prueba ya agendadas: Diego hoy a las 18:00 e Irene mañana a las 10:30. Alba ya fue contactada.
+  const manana = sumarDias(HOY_ISO, 1), agenda = { [HOY_ISO]: [{ id: 1, leadId: 4, hora: '18:00', estado: 'pendiente' }], [manana]: [{ id: 2, leadId: 5, hora: '10:30', estado: 'pendiente' }] };
+  leads[3].prueba = { fecha: HOY_ISO, hora: '18:00', citaId: 1 };
+  leads[4].prueba = { fecha: manana, hora: '10:30', citaId: 2 };
+  leads[2].ultimoContacto = hace(4);
+  return { version: 5, clientes, actividades, tareas, hechas: {}, agenda, marcas, leads, ajustes: clonar(AJUSTES_DEF), facturas, gastos: gastosEjemplo(AJUSTES_DEF.cuotaAutonomos) };
 }
 
 /* =========================================================
    Almacenamiento
    ========================================================= */
-const CLAVE = 'raw-training-crm-v4';
+const CLAVE = 'raw-training-crm-v5';
 let DB;
 function cargar(){
   try { DB = JSON.parse(localStorage.getItem(CLAVE)); } catch(e) { DB = null; }
@@ -507,6 +832,20 @@ function cargar(){
   DB.agenda = DB.agenda || {};
   DB.marcas = DB.marcas || [];
   DB.leads = DB.leads || [];
+  DB.ajustes = Object.assign(clonar(AJUSTES_DEF), DB.ajustes || {});
+  if (!DB.facturas) DB.facturas = facturasDeVentas(DB.actividades, DB.ajustes.iva);
+  if (!DB.gastos) DB.gastos = gastosEjemplo(DB.ajustes.cuotaAutonomos);
+  if (!DB.planes) { sembrarPlanes(); guardar(); }
+  aplicarAjustes();
+}
+/* Lleva los Ajustes a las variables que usa el resto de la app */
+function aplicarAjustes(){
+  const a = DB.ajustes;
+  BONOS = a.bonos;
+  DIAS_RIESGO = a.diasRiesgo;
+  document.getElementById('brand-marca').textContent = a.marca.toUpperCase();
+  document.getElementById('brand-sub').textContent = a.titular.split(' ').slice(0, 2).join(' ') + ' · Entrenadora personal';
+  document.getElementById('opt-riesgo').textContent = `En riesgo (+${a.diasRiesgo} días sin venir)`;
 }
 function guardar(){ localStorage.setItem(CLAVE, JSON.stringify(DB)); }
 const cliente = id => DB.clientes.find(c => c.id === id);
@@ -543,8 +882,8 @@ function tareasPendientes(){
     const b = c.bono;
     if (b) {
       const quedan = -diasDesde(b.caduca);
-      if (b.restantes <= 1 || quedan <= 7) {
-        const motivo = b.restantes === 0 ? 'Bono agotado' : quedan < 0 ? 'Bono caducado' : b.restantes === 1 ? 'Le queda 1 sesión' : `El bono caduca en ${quedan} días`;
+      if (b.restantes <= DB.ajustes.avisoSesiones || quedan <= DB.ajustes.avisoDias) {
+        const motivo = b.restantes === 0 ? 'Bono agotado' : quedan < 0 ? 'Bono caducado' : b.restantes === 1 ? 'Le queda 1 sesión' : b.restantes <= DB.ajustes.avisoSesiones ? `Le quedan ${b.restantes} sesiones` : `El bono caduca en ${quedan} días`;
         out.push({ key:`ren-${c.id}-${b.compra}`, tipo:'Renovar', c, texto:`${motivo}. Ofrecer renovación.`, fecha: HOY_ISO, prio: 1 });
       }
     }
@@ -555,6 +894,10 @@ function tareasPendientes(){
     if (dAlta >= 7 && dAlta <= 30)
       out.push({ key:`seg-${c.id}`, tipo:'Seguimiento', c, texto:'Cliente nuevo: preguntar qué tal su primera semana.', fecha: sumarDias(c.alta, 7), prio: 2 });
   }
+  for (const f of DB.facturas || []) if (f.estado === 'pendiente') {
+    const c = cliente(f.clienteId); if (!c) continue;
+    out.push({ key:`cob-${f.id}`, tipo:'Cobrar', c, texto:`Factura ${f.num} de ${fmtEur2(f.total)} sin cobrar.`, fecha: f.fecha, prio: 0, facturaId: f.id });
+  }
   const auto = out.filter(t => !DB.hechas[t.key]);
   const man = DB.tareas.filter(t => !t.hecha).map(t => ({ key:`man-${t.id}`, id:t.id, tipo:'Manual', c: cliente(t.clienteId), texto:t.texto, fecha:t.fecha, prio: 3 }));
   return [...auto, ...man].sort((a, b) => a.fecha.localeCompare(b.fecha) || a.prio - b.prio);
@@ -563,52 +906,425 @@ function tareasPendientes(){
 function completarTarea(key){
   const t = tareasPendientes().find(x => x.key === key);
   if (!t) return;
+  if (t.tipo === 'Cobrar') { abrirCobro(t.facturaId); return; }   // se completa al cobrar la factura
   if (t.tipo === 'Manual') DB.tareas.find(x => x.id === t.id).hecha = true;
   else DB.hechas[key] = HOY_ISO;
   DB.actividades.push({ id: nextId(DB.actividades), clienteId: t.c.id, fecha: HOY_ISO, tipo: 'tarea', importe: 0, nota: `Tarea hecha (${t.tipo}): ${t.texto}` });
   guardar(); pintar();
 }
 
-/* Registra una sesión: descuenta del bono. Devuelve false si se cancela. */
-function registrarSesion(c){
+/* Descuenta una sesión del bono y la apunta en el historial.
+   Devuelve el id de la actividad, o null si se cancela. */
+function registrarSesion(c, nota = 'Sesión de entrenamiento', preguntar = true){
+  let descontada = false;
   if (!c.bono || c.bono.restantes <= 0) {
-    if (!confirm(`${c.nombre} no tiene sesiones disponibles en su bono. ¿Registrar la sesión igualmente (pendiente de cobro)?`)) return false;
-    DB.actividades.push({ id: nextId(DB.actividades), clienteId: c.id, fecha: HOY_ISO, tipo: 'sesion', importe: 0, nota: 'Sesión sin bono (pendiente de cobro)' });
-  } else {
-    c.bono.restantes--;
-    DB.actividades.push({ id: nextId(DB.actividades), clienteId: c.id, fecha: HOY_ISO, tipo: 'sesion', importe: 0, nota: 'Sesión de entrenamiento' });
-  }
+    if (preguntar && !confirm(`${c.nombre} no tiene sesiones disponibles en su bono. ¿Registrarlo igualmente (pendiente de cobro)?`)) return null;
+    nota += ' · sin bono (pendiente de cobro)';
+  } else { c.bono.restantes--; descontada = true; }
+  const id = nextId(DB.actividades);
+  DB.actividades.push({ id, clienteId: c.id, fecha: HOY_ISO, tipo: 'sesion', importe: 0, nota, descontada });
   if (c.estado !== 'activo') c.estado = 'activo';
-  return true;
+  return id;
+}
+/* Deshace una actividad de sesión: la borra y devuelve la sesión al bono */
+function anularSesion(c, actId){
+  const i = DB.actividades.findIndex(a => a.id === actId); if (i < 0) return;
+  const a = DB.actividades[i];
+  if (a.descontada !== false && c.bono) c.bono.restantes = Math.min(c.bono.sesiones, c.bono.restantes + 1);
+  DB.actividades.splice(i, 1);
 }
 
-/* Agenda de hoy: simula lo que vendría de Google Calendar.
-   Se genera una vez al día con clientes activos y se guarda. */
+/* ---------- Agenda (simula Google Calendar) ----------
+   DB.agenda = { 'AAAA-MM-DD': [ {id, clienteId, hora, estado, actId, a} ] }
+   estado: pendiente · asistio · cancelada (con aviso) · tarde (canceló tarde) · novino · movida */
+const ESTADO_CITA = {
+  asistio:  { txt: '✓ Asistió',                  cls: 'ok'   },
+  cancelada:{ txt: 'Canceló con aviso · no gasta sesión', cls: 'gris' },
+  tarde:    { txt: 'Canceló tarde · −1 sesión',  cls: 'warn' },
+  novino:   { txt: 'No vino · −1 sesión',        cls: 'warn' },
+  movida:   { txt: 'Reprogramada',               cls: 'gris' },
+};
+const nuevaCitaId = () => Math.max(0, ...Object.values(DB.agenda).flat().map(s => s.id || 0)) + 1;
+function citasDe(fecha){ return (DB.agenda[fecha] || []).sort((a, b) => a.hora.localeCompare(b.hora)); }
 function agendaHoy(){
-  if (!DB.agenda[HOY_ISO]) {
+  DB.agendaGen = DB.agendaGen || {};
+  if (!DB.agendaGen[HOY_ISO]) {
     const doy = Math.floor((HOY - new Date(HOY.getFullYear(), 0, 0)) / 86400000);
     const activos = DB.clientes.filter(c => estadoVisible(c) === 'activo');
     let elegidos = activos.filter(c => (c.id + doy) % 3 === 0);
     if (elegidos.length < 5) elegidos = elegidos.concat(activos.filter(c => !elegidos.includes(c))).slice(0, 5);
     elegidos = elegidos.slice(0, 7);
-    const n = elegidos.length;
-    DB.agenda = { [HOY_ISO]: elegidos.map((c, i) => ({ clienteId: c.id, hora: HORAS[n > 1 ? Math.round(i * (HORAS.length - 1) / (n - 1)) : 0], hecho: false })) };
+    const n = elegidos.length, ya = DB.agenda[HOY_ISO] || [];
+    elegidos.forEach((c, i) => {
+      const hora = HORAS[n > 1 ? Math.round(i * (HORAS.length - 1) / (n - 1)) : 0];
+      if (!ya.some(s => s.hora === hora)) ya.push({ id: nuevaCitaId() + i, clienteId: c.id, hora, estado: 'pendiente' });
+    });
+    DB.agenda[HOY_ISO] = ya;
+    DB.agendaGen = { [HOY_ISO]: true };
+    for (const f of Object.keys(DB.agenda)) if (f < sumarDias(HOY_ISO, -30)) delete DB.agenda[f];
     guardar();
   }
-  return DB.agenda[HOY_ISO];
+  // compatibilidad con la versión anterior (hecho: true/false)
+  DB.agenda[HOY_ISO].forEach((s, i) => { if (!s.estado) s.estado = s.hecho ? 'asistio' : 'pendiente'; if (!s.id) s.id = 1000 + i; });
+  return citasDe(HOY_ISO);
 }
-function checkIn(i){
-  const s = agendaHoy()[i], c = cliente(s.clienteId);
-  if (!c || s.hecho) return;
-  if (!registrarSesion(c)) return;
-  s.hecho = true;
-  guardar(); pintar();
+const buscarCita = id => { for (const f in DB.agenda) { const s = DB.agenda[f].find(x => x.id === id); if (s) return { s, f }; } return {}; };
+
+function checkIn(id){
+  const { s } = buscarCita(id), c = s && cliente(s.clienteId);
+  if (!c || s.estado !== 'pendiente') return;
+  const act = registrarSesion(c, `Sesión de entrenamiento (${s.hora})`); if (!act) return;
+  s.estado = 'asistio'; s.actId = act;
+  guardar(); pintar(); toast(`Check-in de ${nombreCorto(c)} hecho`);
+  avisoBono(c);
+}
+
+/* Ventana para cancelar, marcar no-show o reprogramar una cita */
+function gestionarCita(id){
+  const { s, f } = buscarCita(id), c = s && cliente(s.clienteId); if (!c) return;
+  const h = DB.ajustes.horasCancelar, d = document.getElementById('dlg-cita');
+  const libres = fecha => HORAS.filter(x => !citasDe(fecha).some(o => o.hora === x && o.estado === 'pendiente'));
+  const opHoras = fecha => libres(fecha).map(x => `<option>${x}</option>`).join('');
+  d.innerHTML = `
+    <div class="dh">${avatar(c)}<div class="grow"><h2>GESTIONAR CITA</h2><div class="muted" style="margin-top:4px">${esc(c.nombre)} · ${fmtFecha(f)} a las ${s.hora} · ${c.bono ? `${c.bono.restantes} de ${c.bono.sesiones} sesiones` : 'sin bono'}</div></div>
+      <button class="btn sm" data-cerrar aria-label="Cerrar">✕</button></div>
+    <div class="db">
+      <div class="opciones">
+        <button class="opcion" data-op="cancelada"><b>Canceló con aviso</b><span>Avisó con más de ${h} h. <em class="ok">No gasta sesión.</em></span></button>
+        <button class="opcion" data-op="tarde"><b>Canceló tarde</b><span>Avisó con menos de ${h} h. <em class="warn">Se descuenta la sesión.</em></span></button>
+        <button class="opcion" data-op="novino"><b>No vino</b><span>No se presentó ni avisó. <em class="warn">Se descuenta la sesión.</em></span></button>
+      </div>
+      <h3 style="margin-top:22px">Reprogramar <span class="n">la mueve a otro día u hora, sin gastar sesión</span></h3>
+      <div class="row">
+        <input type="date" id="rp-fecha" value="${sumarDias(f, 1)}" min="${HOY_ISO}">
+        <select id="rp-hora">${opHoras(sumarDias(f, 1))}</select>
+        <button class="btn pri" id="rp-ok">Reprogramar</button>
+      </div>
+      <p class="muted" style="margin-top:14px">La regla de cancelación (${h} h) se cambia en Ajustes.</p>
+    </div>`;
+  d.querySelector('[data-cerrar]').onclick = () => d.close();
+  d.querySelector('#rp-fecha').onchange = e => d.querySelector('#rp-hora').innerHTML = opHoras(e.target.value);
+  d.querySelectorAll('[data-op]').forEach(b => b.onclick = () => {
+    const op = b.dataset.op;
+    if (op === 'cancelada') {
+      DB.actividades.push({ id: s.actId = nextId(DB.actividades), clienteId: c.id, fecha: HOY_ISO, tipo: 'cita', importe: 0, nota: `Canceló la cita del ${fmtFecha(f)} a las ${s.hora} con aviso (no gasta sesión)`, descontada: false });
+    } else {
+      const nota = op === 'tarde' ? `Cancelación tardía (${s.hora}): sesión descontada` : `No se presentó (${s.hora}): sesión descontada`;
+      s.actId = registrarSesion(c, nota, false);
+    }
+    s.estado = op; guardar(); d.close(); pintar();
+    toast(op === 'cancelada' ? 'Cita cancelada sin coste' : 'Sesión descontada del bono');
+    if (op !== 'cancelada') avisoBono(c);
+  });
+  d.querySelector('#rp-ok').onclick = () => {
+    const fecha = d.querySelector('#rp-fecha').value, hora = d.querySelector('#rp-hora').value;
+    if (!fecha || !hora) { alert('Elige un día y una hora libres.'); return; }
+    const nueva = { id: nuevaCitaId(), clienteId: c.id, hora, estado: 'pendiente', desde: s.id };
+    (DB.agenda[fecha] = DB.agenda[fecha] || []).push(nueva);
+    s.estado = 'movida'; s.a = { fecha, hora, id: nueva.id };
+    DB.actividades.push({ id: s.actId = nextId(DB.actividades), clienteId: c.id, fecha: HOY_ISO, tipo: 'cita', importe: 0, nota: `Cita del ${fmtFecha(f)} ${s.hora} movida al ${fmtFecha(fecha)} ${hora}`, descontada: false });
+    guardar(); d.close(); pintar(); toast(`Cita movida al ${fmtFecha(fecha)} a las ${hora}`);
+  };
+  d.showModal();
+}
+
+/* Deshace lo hecho con una cita (check-in, cancelación, no-show o reprogramación) */
+function deshacerCita(id){
+  const { s } = buscarCita(id), c = s && cliente(s.clienteId); if (!c || s.estado === 'pendiente') return;
+  if (s.estado === 'movida' && s.a) {
+    const lista = DB.agenda[s.a.fecha] || [], j = lista.findIndex(x => x.id === s.a.id);
+    if (j >= 0 && lista[j].estado !== 'pendiente') { alert('La cita nueva ya se ha gestionado. Deshazla primero.'); return; }
+    if (j >= 0) lista.splice(j, 1);
+    delete s.a;
+  }
+  if (s.actId) anularSesion(c, s.actId);
+  s.estado = 'pendiente'; delete s.actId;
+  guardar(); pintar(); toast('Deshecho');
+}
+
+/* Nueva cita manual */
+function nuevaCita(){
+  const d = document.getElementById('dlg-cita');
+  const cl = DB.clientes.filter(c => c.estado !== 'perdido').sort((a, b) => a.nombre.localeCompare(b.nombre));
+  const opHoras = fecha => HORAS.map(x => `<option ${citasDe(fecha).some(o => o.hora === x && o.estado === 'pendiente') ? 'disabled' : ''}>${x}</option>`).join('');
+  d.innerHTML = `
+    <div class="dh"><div class="grow"><h2>NUEVA CITA</h2></div><button class="btn sm" data-cerrar aria-label="Cerrar">✕</button></div>
+    <div class="db"><form class="f" id="fc">
+      <label class="full">Cliente<select name="cliente">${cl.map(c => `<option value="${c.id}">${esc(c.nombre)}${c.bono ? ` · ${c.bono.restantes}/${c.bono.sesiones}` : ' · sin bono'}</option>`).join('')}</select></label>
+      <label>Día<input type="date" name="fecha" value="${HOY_ISO}" min="${HOY_ISO}" required></label>
+      <label>Hora<select name="hora">${opHoras(HOY_ISO)}</select></label>
+      <div class="full row" style="justify-content:flex-end"><button type="button" class="btn" data-cerrar>Cancelar</button><button class="btn pri">Añadir cita</button></div>
+    </form></div>`;
+  d.querySelectorAll('[data-cerrar]').forEach(b => b.onclick = () => d.close());
+  d.querySelector('[name=fecha]').onchange = e => d.querySelector('[name=hora]').innerHTML = opHoras(e.target.value);
+  d.querySelector('#fc').onsubmit = e => {
+    e.preventDefault();
+    const v = Object.fromEntries(new FormData(e.target));
+    if (!v.hora) { alert('Esa hora ya está ocupada.'); return; }
+    (DB.agenda[v.fecha] = DB.agenda[v.fecha] || []).push({ id: nuevaCitaId(), clienteId: Number(v.cliente), hora: v.hora, estado: 'pendiente' });
+    guardar(); d.close(); pintar(); toast(`Cita añadida: ${fmtFecha(v.fecha)} a las ${v.hora}`);
+  };
+  d.showModal();
+}
+
+/* ---------- Bonos: aviso y renovación ---------- */
+const selectPago = (id, def = 'Bizum') => `<label class="pago">Forma de pago<select id="${id}">${METODOS.map(m => `<option ${m === def ? 'selected' : ''}>${m}</option>`).join('')}<option value="pendiente">Pendiente de cobro</option></select></label>`;
+const bonoPorAcabar = c => {
+  const b = c.bono, a = DB.ajustes;
+  return c.estado === 'activo' && b && (b.restantes <= a.avisoSesiones || -diasDesde(b.caduca) <= a.avisoDias);
+};
+/* Vende un bono. Si el anterior no ha caducado, las sesiones que le queden se suman. */
+function venderBono(c, k, metodo = 'pendiente'){
+  const info = BONOS[k], b = c.bono;
+  const arrastre = b && b.restantes > 0 && b.caduca >= HOY_ISO ? b.restantes : 0;
+  c.bono = { sesiones: Number(k) + arrastre, restantes: Number(k) + arrastre, compra: HOY_ISO, caduca: sumarDias(HOY_ISO, info.validez) };
+  c.estado = 'activo';
+  const actId = nextId(DB.actividades), concepto = `Bono ${k} sesiones de entrenamiento personal`;
+  DB.actividades.push({ id: actId, clienteId: c.id, fecha: HOY_ISO, tipo: 'venta', importe: info.precio, nota: `Bono ${k} sesiones${arrastre ? ` (+${arrastre} del bono anterior)` : ''}` });
+  // Cada venta genera su factura automáticamente
+  const fac = hacerFactura(DB.facturas, { clienteId: c.id, fecha: HOY_ISO, concepto, total: info.precio, metodo, actId, ivaPct: DB.ajustes.iva });
+  // Al renovar, la tarea automática de "Renovar" desaparece sola porque el bono ya no está por acabar.
+  return fac;
+}
+/* Ventana de aviso: se abre sola tras un check-in si al cliente le queda poco bono */
+function avisoBono(c, forzar = false){
+  if (!c || (!forzar && !bonoPorAcabar(c))) return;
+  const b = c.bono, d = document.getElementById('dlg-cita');
+  const k0 = b ? (BONOS[b.sesiones] ? b.sesiones : 8) : 8;
+  const quedan = b ? -diasDesde(b.caduca) : 0;
+  const motivo = !b ? 'No tiene bono activo' : b.restantes === 0 ? 'Ha gastado todas las sesiones de su bono' :
+    b.restantes <= DB.ajustes.avisoSesiones ? `Le ${b.restantes === 1 ? 'queda 1 sesión' : `quedan ${b.restantes} sesiones`} de su bono de ${b.sesiones}` :
+    quedan < 0 ? `Su bono caducó el ${fmtFecha(b.caduca)}` : `Su bono caduca en ${quedan} días (${fmtFecha(b.caduca)})`;
+  d.innerHTML = `
+    <div class="dh">${avatar(c)}<div class="grow"><h2>${b ? 'RENOVAR BONO' : 'VENDER BONO'}</h2><div class="muted" style="margin-top:4px">${esc(c.nombre)}</div></div>
+      <button class="btn sm" data-cerrar aria-label="Cerrar">✕</button></div>
+    <div class="db">
+      ${bonoPorAcabar(c) || !b ? `<div class="alerta">⚠ ${motivo}. Es el mejor momento para ofrecerle renovar.</div>` : `<div class="muted">Le quedan ${b.restantes} de ${b.sesiones} sesiones (caduca el ${fmtFecha(b.caduca)}).</div>`}
+      ${b ? `<div style="margin:16px 0">${sellos(b, true)}</div>` : ''}
+      <div class="bonos-elegir">${Object.keys(BONOS).map(k => `
+        <label class="bono-op"><input type="radio" name="bk" value="${k}" ${Number(k) === k0 ? 'checked' : ''}>
+          <b>${k} sesiones</b><span>${fmtEur(BONOS[k].precio)}</span><small>${fmtEur(BONOS[k].precio / k)}/sesión · ${BONOS[k].validez} días</small></label>`).join('')}</div>
+      ${b && b.restantes > 0 && b.caduca >= HOY_ISO ? `<p class="muted" style="margin-top:10px">Las ${b.restantes} sesiones que le quedan se suman al bono nuevo.</p>` : ''}
+      <div class="row" style="justify-content:space-between;align-items:flex-end;margin-top:18px">
+        ${selectPago('rb-pago')}
+        <div class="row">
+        <button class="btn" data-cerrar>Más tarde</button>
+        <button class="btn wa" id="rb-wa">${ICON_WA}Ofrecer por WhatsApp</button>
+        <button class="btn pri" id="rb-ok">${b ? 'Renovar ahora' : 'Vender bono'}</button>
+        </div>
+      </div>
+      <p class="muted" style="margin-top:12px">Se crea la factura automáticamente con el ${DB.ajustes.iva} % de IVA incluido.</p>
+    </div>`;
+  d.querySelectorAll('[data-cerrar]').forEach(x => x.onclick = () => d.close());
+  d.querySelector('#rb-wa').onclick = () => { d.close(); abrirWhatsApp(c.id, 'Renovar'); };
+  d.querySelector('#rb-ok').onclick = () => {
+    const k = d.querySelector('[name=bk]:checked').value;
+    const fac = venderBono(c, k, d.querySelector('#rb-pago').value); guardar(); d.close(); pintar();
+    toast(`Bono vendido · factura ${fac.num} ${fac.estado === 'cobrada' ? 'cobrada' : 'pendiente de cobro'}`);
+    abrirWhatsApp(c.id, 'Renovado');
+  };
+  if (!d.open) d.showModal();
+}
+
+/* =========================================================
+   Clases automáticas según la progresión del cliente
+   ---------------------------------------------------------
+   · Ciclo de 12 sesiones en 4 fases (periodización simple).
+   · La carga sale de su última marca × % de la fase.
+   · Si completó el ejercicio la clase anterior (misma fase) sube
+     (+2,5 kg, +1 rep o +5 s); si no, repite.
+   · Lee la nota de la ficha para adaptar ejercicios (lesiones).
+   ========================================================= */
+const FASES = [
+  { nombre: 'Acumulación',     txt: 'volumen alto y técnica' },
+  { nombre: 'Fuerza',          txt: 'más carga, menos repeticiones' },
+  { nombre: 'Intensificación', txt: 'cargas altas, pocas repeticiones' },
+  { nombre: 'Descarga',        txt: 'menos volumen para recuperar' },
+];
+/* Esquema [series, reps, % de la marca] por grupo de objetivo y fase */
+const ESQUEMAS = {
+  fuerza:      [[3, 10, 65], [4, 6, 75], [5, 3, 85], [2, 8, 55]],
+  hipertrofia: [[3, 12, 60], [4, 10, 67.5], [4, 8, 72.5], [2, 12, 50]],
+  salud:       [[2, 12, 50], [3, 12, 55], [3, 10, 60], [2, 10, 45]],
+};
+const GRUPO = { 'Ganar fuerza':'fuerza', 'Rendimiento deportivo':'fuerza', 'Hipertrofia':'hipertrofia', 'Tonificar':'hipertrofia',
+  'Readaptación lesión':'salud', 'Postparto':'salud', 'Salud y movilidad':'salud', 'Perder peso':'circuito', 'Running':'running' };
+const CALENTAMIENTO = {
+  fuerza: '8 min: movilidad de cadera y hombro + 2 series de aproximación ligeras',
+  hipertrofia: '8 min: bici suave + movilidad + series de activación con banda',
+  salud: '10 min: movilidad articular, respiración y activación de glúteo',
+  circuito: '8 min: comba o bici progresiva + movilidad dinámica',
+  running: '12 min: trote suave + técnica de carrera (skipping, talones)',
+};
+const ACCESORIOS = {
+  fuerza: ['Remo con barra · 3×10', 'Hip thrust · 3×10', 'Press militar con mancuernas · 3×10', 'Zancadas · 3×8 por pierna', 'Plancha lateral · 3×30 s'],
+  hipertrofia: ['Press inclinado con mancuernas · 3×12', 'Jalón al pecho · 3×12', 'Elevaciones laterales · 3×15', 'Curl femoral · 3×12', 'Fondos en banco · 3×12'],
+  salud: ['Bird-dog · 3×10 por lado', 'Equilibrio monopodal · 3×30 s', 'Step-up a cajón bajo · 3×10', 'Remo con banda · 3×15', 'Dead bug · 3×10'],
+  circuito: ['Swing con kettlebell', 'Remo en TRX', 'Mountain climbers', 'Sentadilla con salto', 'Press con mancuernas'],
+  running: ['Zancadas caminando · 3×10', 'Elevación de gemelos · 3×15', 'Puente de glúteo · 3×12', 'Plancha · 3×40 s'],
+};
+const r25 = v => Math.max(2.5, Math.round(v / 2.5) * 2.5);
+const fmtKg = v => String(v).replace('.', ',') + ' kg';
+const fmtRitmo = sxkm => `${Math.floor(sxkm / 60)}:${String(Math.round(sxkm % 60)).padStart(2, '0')}/km`;
+function ultimaMarca(cid, ej, antesDe = '9999'){
+  const l = DB.marcas.filter(m => m.clienteId === cid && m.ejercicio === ej && m.fecha <= antesDe).sort((a, b) => a.fecha.localeCompare(b.fecha) || a.id - b.id);
+  return l.length ? l[l.length - 1].valor : null;
+}
+const sesionesAntes = (cid, fecha) => DB.actividades.filter(a => a.clienteId === cid && a.tipo === 'sesion' && a.fecha <= fecha).length;
+const ultimaClase = (cid, antesDe = '9999') => (DB.planes || []).filter(p => p.clienteId === cid && p.completada && p.fecha <= antesDe).sort((a, b) => a.fecha.localeCompare(b.fecha) || a.id - b.id).pop();
+
+function generarClase(c, fecha = HOY_ISO){
+  const grupo = GRUPO[c.objetivo] || 'salud';
+  const n = sesionesAntes(c.id, fecha), pos = n % 12;
+  const fi = pos < 4 ? 0 : pos < 8 ? 1 : pos < 11 ? 2 : 3, enFase = fi === 3 ? 1 : (pos % 4) + 1, deFase = fi === 3 ? 1 : fi === 2 ? 3 : 4;
+  const prev = ultimaClase(c.id, fecha), mismaFase = prev && prev.faseIdx === fi;
+  const prevItem = nombre => mismaFase ? prev.items.find(i => i.nombre === nombre) : null;
+  const nota = c.nota || '', axial = /axial|hernia|lumbar/i.test(nota), rodilla = /rodilla|lca|menisco/i.test(nota);
+  const avisos = [];
+  if (axial) avisos.push('Nota de la ficha: evitar cargas axiales → sentadilla y peso muerto se cambian por variantes sin carga en la columna.');
+  if (rodilla) avisos.push('Nota de la ficha: rodilla operada → sentadilla a cajón con rango controlado.');
+  const items = [];
+  const add = it => items.push({ ok: true, ...it });
+
+  if (grupo === 'running') {
+    const t5 = ultimaMarca(c.id, '5 km carrera', fecha) || 1680, ritmo = t5 / 5;
+    const prevI = prevItem('Series en pista');
+    let reps = [2, 6, 5, 0][fi], dist = [0, 400, 1000, 0][fi];
+    if (fi === 0 || fi === 3) {
+      const min = fi === 0 ? 35 : 25, pi = prevItem('Rodaje continuo'), mins = pi && pi.ok && fi === 0 ? Math.min(pi.reps + 5, 60) : min;
+      add({ nombre: 'Rodaje continuo', tipo: 'tiempo', series: 1, reps: mins, prescripcion: `${mins} min a ${fmtRitmo(ritmo + 60)}`, motivo: pi && fi === 0 ? (pi.ok ? '▲ +5 min: completó el rodaje anterior' : '= repite duración') : `Fase ${FASES[fi].nombre}: ritmo cómodo (tu 5 km + 1 min/km)`, mtipo: pi && fi === 0 ? (pi.ok ? 'sube' : 'mantiene') : fi === 3 ? 'baja' : 'fase' });
+    } else {
+      if (prevI) reps = prevI.ok ? prevI.reps + 1 : prevI.reps;
+      const r = ritmo - (fi === 1 ? 15 : 5);
+      add({ nombre: 'Series en pista', tipo: 'reps', series: reps, reps, prescripcion: `${reps} × ${dist} m a ${fmtRitmo(r)} · rec. 90 s`, motivo: prevI ? (prevI.ok ? '▲ +1 serie: completó todas la última vez' : '= repite: no completó todas') : `Ritmo calculado de su 5 km (${fmtMarca(t5, 'tiempo')})`, mtipo: prevI ? (prevI.ok ? 'sube' : 'mantiene') : 'fase' });
+    }
+  } else if (grupo === 'circuito') {
+    const bp = ultimaMarca(c.id, 'Burpees en 1 min', fecha) || 12, pi = prevItem('Circuito metabólico');
+    let rondas = fi === 3 ? 3 : 4; if (pi && fi !== 3) rondas = pi.ok ? Math.min(pi.reps + 1, 7) : pi.reps;
+    const ejs = ACCESORIOS.circuito.slice(0, 4).concat([`Burpees (${Math.round(bp * 0.6)} reps)`]).join(' · ');
+    add({ nombre: 'Circuito metabólico', tipo: 'rondas', series: rondas, reps: rondas, prescripcion: `${rondas} rondas · 40" trabajo / 20" descanso`, detalle: ejs, motivo: pi && fi !== 3 ? (pi.ok ? '▲ +1 ronda: completó el circuito anterior' : '= repite rondas') : fi === 3 ? 'Semana de descarga: menos rondas' : `Burpees al 60 % de su marca (${bp} en 1 min)`, mtipo: pi && fi !== 3 ? (pi.ok ? 'sube' : 'mantiene') : fi === 3 ? 'baja' : 'fase' });
+  }
+
+  // Ejercicios medibles del objetivo (fuerza, hipertrofia, salud y algunos de circuito/running)
+  const [S, R, P] = (ESQUEMAS[grupo] || ESQUEMAS.salud)[fi];
+  (POR_OBJETIVO[c.objetivo] || []).filter(ej => !['Peso corporal', '5 km carrera', '1000 m carrera', 'Burpees en 1 min'].includes(ej) || (ej === '1000 m carrera' && grupo === 'fuerza')).forEach(ej => {
+    const { u } = EJERCICIOS[ej], m = ultimaMarca(c.id, ej, fecha);
+    if (m == null) return;
+    let nombre = ej, factor = 1, adapt = '';
+    if (axial && (ej === 'Sentadilla' || ej === 'Peso muerto')) { nombre = ej === 'Sentadilla' ? 'Prensa de piernas' : 'Hip thrust'; factor = ej === 'Sentadilla' ? 1.2 : 1; adapt = 'Adaptado por la nota de la ficha. '; }
+    else if (rodilla && ej === 'Sentadilla') { nombre = 'Sentadilla a cajón'; factor = 0.8; adapt = 'Rango controlado por la rodilla. '; }
+    const pi = prevItem(nombre);
+    if (u === 'kg') {
+      let carga = r25(m * factor * P / 100), mtipo = fi === 3 ? 'baja' : 'fase', motivo = `${adapt}${P} % de su marca (${fmtKg(m)})`;
+      if (pi && fi !== 3) {
+        if (pi.ok) { carga = pi.carga + 2.5; mtipo = 'sube'; motivo = `${adapt}▲ +2,5 kg: completó ${pi.series}×${pi.reps} con ${fmtKg(pi.carga)} el ${fmtFecha(prev.fecha)}`; }
+        else { carga = pi.carga; mtipo = 'mantiene'; motivo = `${adapt}= repite ${fmtKg(pi.carga)}: no completó todas las series el ${fmtFecha(prev.fecha)}`; }
+      } else if (fi === 3) motivo = `${adapt}Descarga: ${P} % de su marca`;
+      add({ nombre, ejercicio: ej, tipo: 'kg', series: S, reps: R, carga, prescripcion: `${S} × ${R} · ${fmtKg(carga)}`, motivo, mtipo });
+    } else if (u === 'reps') {
+      let reps = Math.max(1, Math.round(m * (fi === 3 ? 0.4 : 0.6))), mtipo = fi === 3 ? 'baja' : 'fase', motivo = `60 % de su máximo (${m} reps)`;
+      if (pi && fi !== 3) { reps = pi.ok ? pi.reps + 1 : pi.reps; mtipo = pi.ok ? 'sube' : 'mantiene'; motivo = pi.ok ? '▲ +1 rep por serie: completó la clase anterior' : '= repite: no completó todas las series'; }
+      add({ nombre, ejercicio: ej, tipo: 'reps', series: S, reps, prescripcion: `${S} × ${reps} reps`, motivo, mtipo });
+    } else if (u === 's') {
+      let seg = Math.max(10, Math.round(m * (fi === 3 ? 0.5 : 0.7) / 5) * 5), mtipo = fi === 3 ? 'baja' : 'fase', motivo = `70 % de su marca (${m} s)`;
+      if (pi && fi !== 3) { seg = pi.ok ? pi.reps + 5 : pi.reps; mtipo = pi.ok ? 'sube' : 'mantiene'; motivo = pi.ok ? '▲ +5 s: completó la clase anterior' : '= repite tiempo'; }
+      add({ nombre, ejercicio: ej, tipo: 's', series: 3, reps: seg, prescripcion: `3 × ${seg} s`, motivo, mtipo });
+    } else if (u === 'tiempo') {
+      add({ nombre: 'Sprints de 200 m', tipo: 'reps', series: 6, reps: 6, prescripcion: '6 × 200 m · rec. 60 s', motivo: `Acondicionamiento (su 1000 m: ${fmtMarca(m, 'tiempo')})`, mtipo: 'fase' });
+    }
+  });
+
+  const acc = ACCESORIOS[grupo === 'circuito' ? 'salud' : grupo] || ACCESORIOS.salud;
+  const accesorios = [acc[n % acc.length], acc[(n + 2) % acc.length]];
+  const final = grupo === 'running' ? '5 min de trote suave + estiramientos de gemelo y cuádriceps'
+    : grupo === 'salud' ? 'Respiración diafragmática y estiramientos suaves · 5 min' : 'Estiramientos y movilidad · 5 min';
+  return { clienteId: c.id, fecha, faseIdx: fi, fase: FASES[fi].nombre, enFase, deFase, sesionN: n + 1, grupo,
+           calentamiento: CALENTAMIENTO[grupo], items, accesorios, final, avisos, completada: false };
+}
+
+/* Clases de ejemplo: la última clase de cada cliente activo, para que la progresión se vea desde el primer día */
+function sembrarPlanes(){
+  DB.planes = [];
+  DB.clientes.filter(c => c.estado === 'activo').forEach(c => {
+    const u = ultimaSesion(c.id); if (!u) return;
+    const p = generarClase(c, u);
+    p.items.forEach((it, i) => it.ok = !(c.id % 4 === 0 && i === 0));   // a algunos les costó el primer ejercicio
+    p.id = nextId(DB.planes); p.completada = true;
+    DB.planes.push(p);
+  });
+}
+
+const TIPO_MOTIVO = { sube: 'up', mantiene: 'eq', baja: 'down2', fase: 'info' };
+let claseWA = '';
+function textoClase(c, p){
+  const l = [`¡Hola ${nombreCorto(c)}! 💪 Tu entreno de hoy (fase ${p.fase.toLowerCase()}):`, `🔥 Calentamiento: ${p.calentamiento}`];
+  p.items.forEach(i => l.push(`• ${i.nombre}: ${i.prescripcion}`));
+  p.accesorios.forEach(a => l.push(`• ${a}`));
+  l.push(`🧘 ${p.final}`, '¡Nos vemos! 🙌');
+  return l.join('\n');
+}
+function abrirClase(clienteId, citaId = null){
+  const c = cliente(clienteId); if (!c) return;
+  const p = generarClase(c), d = document.getElementById('dlg-clase');
+  const ultima = ultimaClase(c.id);
+  const fila = (it, i) => `
+    <div class="ej-fila">
+      <div class="ej-info"><b>${esc(it.nombre)}</b><span class="ej-pres">${esc(it.prescripcion)}</span>
+        ${it.detalle ? `<small class="muted">${esc(it.detalle)}</small>` : ''}
+        <span class="motivo m-${TIPO_MOTIVO[it.mtipo]}">${esc(it.motivo)}</span></div>
+      <div class="ej-ok" role="group" aria-label="Resultado de ${esc(it.nombre)}">
+        <button class="okb on" data-i="${i}" data-v="1">✓ Hecho</button><button class="okb" data-i="${i}" data-v="0">✗ No</button></div>
+    </div>`;
+  d.innerHTML = `
+    <div class="dh">${avatar(c)}<div class="grow"><h2>CLASE DE HOY</h2><div class="muted" style="margin-top:4px">${esc(c.nombre)} · ${esc(c.objetivo)} · sesión nº ${p.sesionN}</div></div>
+      <button class="btn sm" data-cerrar aria-label="Cerrar">✕</button></div>
+    <div class="db">
+      <div class="fase-bar">${FASES.map((f, i) => `<div class="${i === p.faseIdx ? 'on' : i < p.faseIdx ? 'past' : ''}"><b>${f.nombre}</b><small>${i === p.faseIdx ? `${p.enFase} de ${p.deFase}` : ''}</small></div>`).join('')}</div>
+      <p class="muted" style="margin:10px 0 16px">Fase <b style="color:var(--ink)">${p.fase}</b>: ${FASES[p.faseIdx].txt}. ${ultima ? `Última clase: ${fmtFecha(ultima.fecha)} (${ultima.items.filter(i => i.ok).length}/${ultima.items.length} ejercicios completados).` : 'Primera clase planificada.'}</p>
+      ${p.avisos.map(a => `<div class="alerta" style="margin-bottom:12px">⚠ ${esc(a)}</div>`).join('')}
+      <div class="bloque"><span class="bl-t">Calentamiento</span>${esc(p.calentamiento)}</div>
+      <div class="bloque"><span class="bl-t">Parte principal <em>(marca si lo completa)</em></span>${p.items.map(fila).join('') || '<div class="muted">Sin ejercicios medibles: registra una marca en su ficha.</div>'}</div>
+      <div class="bloque"><span class="bl-t">Accesorios</span>${p.accesorios.map(a => `<div>• ${esc(a)}</div>`).join('')}</div>
+      <div class="bloque"><span class="bl-t">Vuelta a la calma</span>${esc(p.final)}</div>
+      <div class="row" style="justify-content:flex-end;margin-top:18px">
+        <button class="btn" data-cerrar>Cerrar</button>
+        <button class="btn wa" id="cl-wa">${ICON_WA}Enviar al cliente</button>
+        <button class="btn pri" id="cl-ok">Guardar clase y check-in</button>
+      </div>
+      <p class="muted" style="margin-top:10px">Al guardar se descuenta la sesión del bono, la próxima clase se ajusta según lo que haya completado y, si supera su marca, se actualiza su progreso.</p>
+    </div>`;
+  d.querySelectorAll('[data-cerrar]').forEach(b => b.onclick = () => d.close());
+  d.querySelectorAll('.okb').forEach(b => b.onclick = () => {
+    const i = Number(b.dataset.i); p.items[i].ok = b.dataset.v === '1';
+    d.querySelectorAll(`.okb[data-i="${i}"]`).forEach(x => x.classList.toggle('on', x === b));
+  });
+  d.querySelector('#cl-wa').onclick = () => { claseWA = textoClase(c, p); abrirWhatsApp(c.id, 'Clase'); };
+  d.querySelector('#cl-ok').onclick = () => {
+    // 1) check-in: de la cita si viene de la agenda; si no, sesión suelta
+    const cita = citaId ? buscarCita(citaId).s : null;
+    const act = registrarSesion(c, `Clase de ${p.fase.toLowerCase()} (${p.items.filter(i => i.ok).length}/${p.items.length} ejercicios completados)`);
+    if (!act) return;
+    if (cita && cita.estado === 'pendiente') { cita.estado = 'asistio'; cita.actId = act; }
+    // 2) guardar la clase para calcular la siguiente
+    p.id = nextId(DB.planes); p.completada = true; DB.planes.push(p);
+    // 3) marcas automáticas: fuerza máxima estimada (fórmula de Epley) si supera la marca
+    const nuevas = [];
+    p.items.filter(i => i.ok && i.tipo === 'kg' && i.ejercicio && i.nombre === i.ejercicio).forEach(i => {
+      const e1rm = Math.round(i.carga * (1 + i.reps / 30) * 2) / 2, m = ultimaMarca(c.id, i.ejercicio);
+      if (m == null || e1rm > m) { DB.marcas.push({ id: nextId(DB.marcas), clienteId: c.id, ejercicio: i.ejercicio, fecha: HOY_ISO, valor: e1rm }); nuevas.push(`${i.ejercicio} ${fmtKg(e1rm)}`); }
+    });
+    if (nuevas.length) DB.actividades.push({ id: nextId(DB.actividades), clienteId: c.id, fecha: HOY_ISO, tipo: 'marca', importe: 0, nota: `Nueva marca estimada: ${nuevas.join(', ')}` });
+    guardar(); d.close(); pintar();
+    toast(nuevas.length ? `🏆 Nueva marca: ${nuevas.join(', ')}` : `Clase guardada · check-in de ${nombreCorto(c)}`);
+    avisoBono(c);
+  };
+  d.showModal();
 }
 
 /* =========================================================
    Pintado de vistas
    ========================================================= */
-const TIPO_ACT = { sesion:'Sesión', venta:'Venta', llamada:'Llamada', whatsapp:'WhatsApp', email:'Email', tarea:'Tarea', marca:'Marca' };
+const TIPO_ACT = { sesion:'Sesión', venta:'Venta', llamada:'Llamada', whatsapp:'WhatsApp', email:'Email', tarea:'Tarea', marca:'Marca', cita:'Cita', cobro:'Cobro' };
 
 function itemTarea(t){
   const vence = t.fecha < HOY_ISO ? `<span class="late">vencida ${haceTxt(diasDesde(t.fecha))}</span>` : t.fecha === HOY_ISO ? 'hoy' : fmtFecha(t.fecha);
@@ -616,7 +1332,7 @@ function itemTarea(t){
     ${avatar(t.c, 'sm')}
     <div class="grow"><div class="who" data-ficha="${t.c.id}">${esc(t.c.nombre)} <span class="badge b-${t.tipo.toLowerCase()}">${t.tipo}</span></div><div class="txt">${esc(t.texto)} · ${vence}</div></div>
     <button class="btn sm wa" data-wa="${t.c.id}" data-tipo="${t.tipo}" data-key="${t.key}" title="Preparar mensaje de WhatsApp">${ICON_WA}<span class="hide-m">Mensaje</span></button>
-    <button class="btn sm ghost" data-hecha="${t.key}">Hecha</button>
+    <button class="btn sm ghost" data-hecha="${t.key}">${t.tipo === 'Cobrar' ? 'Cobrar' : 'Hecha'}</button>
   </li>`;
 }
 
@@ -641,9 +1357,17 @@ const PLANTILLAS = {
   Seguimiento: c => `¡Hola ${nombreCorto(c)}! ¿Qué tal tu primera semana? ¿Muchas agujetas? 😅 Cuéntame cómo te has sentido para ajustar el plan a tu objetivo (${c.objetivo.toLowerCase()}).`,
   Recordatorio: (c, hora) => `¡Hola ${nombreCorto(c)}! Te recuerdo tu sesión de hoy a las ${hora || '—'}. Trae agua y ganas 💪 ¡Nos vemos!`,
   Manual: (c, _h, texto) => `¡Hola ${nombreCorto(c)}! ${texto ? texto.charAt(0).toUpperCase() + texto.slice(1) + '.' : ''}`,
+  Cobrar: c => {
+    const f = DB.facturas.find(x => x.clienteId === c.id && x.estado === 'pendiente');
+    return f ? `¡Hola ${nombreCorto(c)}! Te recuerdo que tienes pendiente la factura ${f.num} de ${fmtEur2(f.total)} (${f.concepto.toLowerCase()}). Puedes pagarla por Bizum o en la próxima sesión. ¡Gracias! 🙌` : `¡Hola ${nombreCorto(c)}! `;
+  },
+  Prueba: c => `¡Hola ${nombreCorto(c)}! Soy ${DB.ajustes.titular.split(' ')[0]}, de ${DB.ajustes.marca} 💪 Gracias por escribirme. ¿Te apetece venir a una clase de prueba gratis para ver cómo trabajaríamos tu objetivo (${c.objetivo.toLowerCase()})? Tengo hueco mañana a las 10:30 o a las 18:00. ¿Qué te viene mejor?`,
+  RecordatorioPrueba: c => { const p = c.ref && c.ref.prueba; return p ? `¡Hola ${nombreCorto(c)}! Te confirmo tu clase de prueba gratis el ${fmtDia(p.fecha)} a las ${p.hora} 🙌 Ven con ropa cómoda y una botella de agua. Cualquier cosa me dices. ¡Nos vemos!` : `¡Hola ${nombreCorto(c)}! `; },
+  Clase: c => claseWA || `¡Hola ${nombreCorto(c)}! `,
+  Renovado: c => `¡Hola ${nombreCorto(c)}! 🎉 Ya tienes activo tu nuevo bono de ${c.bono.sesiones} sesiones, válido hasta el ${fmtFecha(c.bono.caduca)}. ¡Seguimos dándole caña! 💪`,
   Libre: c => `¡Hola ${nombreCorto(c)}! `,
 };
-const ETIQ_PLANTILLA = { Renovar:'Renovar bono', Recuperar:'Recuperar', Seguimiento:'Seguimiento', Recordatorio:'Recordatorio cita', Libre:'Mensaje libre' };
+const ETIQ_PLANTILLA = { Renovar:'Renovar bono', Recuperar:'Recuperar', Seguimiento:'Seguimiento', Recordatorio:'Recordatorio cita', Renovado:'Bono renovado', Cobrar:'Recordar pago', Clase:'Clase de hoy', Prueba:'Invitar a prueba', RecordatorioPrueba:'Confirmar prueba', Libre:'Mensaje libre' };
 const nombreCorto = c => c.nombre.split(' ')[0];
 
 function toast(msg){
@@ -652,11 +1376,11 @@ function toast(msg){
 }
 
 function abrirWhatsApp(clienteId, tipo = 'Libre', key = '', hora = ''){
-  const c = cliente(clienteId); if (!c) return;
+  const c = typeof clienteId === 'object' ? clienteId : cliente(clienteId); if (!c) return;
   const d = document.getElementById('dlg-wa');
   const tarea = key ? tareasPendientes().find(t => t.key === key) : null;
   const generar = tp => PLANTILLAS[tp](c, hora, tarea?.texto);
-  const tipos = ['Renovar','Recuperar','Seguimiento','Recordatorio','Libre'];
+  const tipos = c.esLead ? ['Prueba','RecordatorioPrueba','Libre'] : ['Renovar','Recuperar','Seguimiento','Recordatorio', ...(tipo === 'Renovado' ? ['Renovado'] : []), ...(tipo === 'Clase' ? ['Clase'] : []), ...(DB.facturas.some(f => f.clienteId === c.id && f.estado === 'pendiente') ? ['Cobrar'] : []), 'Libre'];
   let actual = tipo;
 
   d.innerHTML = `
@@ -696,9 +1420,10 @@ function abrirWhatsApp(clienteId, tipo = 'Libre', key = '', hora = ''){
   d.querySelector('#wa-abrir').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(ta.value), '_blank', 'noopener');
   d.querySelector('#wa-enviado').onclick = () => {
     const resumen = ta.value.length > 90 ? ta.value.slice(0, 90) + '…' : ta.value;
-    DB.actividades.push({ id: nextId(DB.actividades), clienteId: c.id, fecha: HOY_ISO, tipo: 'whatsapp', importe: 0, nota: `${ETIQ_PLANTILLA[actual]}: ${resumen}` });
+    if (c.esLead) c.ref.ultimoContacto = HOY_ISO;
+    else DB.actividades.push({ id: nextId(DB.actividades), clienteId: c.id, fecha: HOY_ISO, tipo: 'whatsapp', importe: 0, nota: `${ETIQ_PLANTILLA[actual]}: ${resumen}` });
     d.close();
-    if (key && tareasPendientes().some(t => t.key === key)) completarTarea(key);
+    if (key && !key.startsWith('cob-') && tareasPendientes().some(t => t.key === key)) completarTarea(key);
     else { guardar(); pintar(); }
     toast('WhatsApp registrado en el historial');
   };
@@ -709,41 +1434,78 @@ function pintarHoy(){
   const activos = DB.clientes.filter(c => c.estado === 'activo');
   const riesgo = activos.filter(c => estadoVisible(c) === 'riesgo').length;
   const perdidos = DB.clientes.filter(c => c.estado === 'perdido').length;
-  const mes = HOY_ISO.slice(0, 7);
-  const mesPrev = iso(new Date(HOY.getFullYear(), HOY.getMonth() - 1, 1)).slice(0, 7);
+  // Facturado en los últimos 30 días frente a los 30 anteriores (no depende del día del mes)
   let ing = 0, ingPrev = 0;
-  for (const a of DB.actividades) { if (a.fecha.startsWith(mes)) ing += a.importe; else if (a.fecha.startsWith(mesPrev)) ingPrev += a.importe; }
+  for (const f of DB.facturas) { const d = diasDesde(f.fecha); if (d < 30) ing += f.total; else if (d < 60) ingPrev += f.total; }
   const delta = ingPrev ? Math.round((ing - ingPrev) / ingPrev * 100) : 0;
+  const pend = DB.facturas.filter(f => f.estado === 'pendiente');
   const tareas = tareasPendientes();
-  const nombreMes = HOY.toLocaleDateString('es-ES', { month:'long' });
 
   const fechaLarga = HOY.toLocaleDateString('es-ES', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
   document.getElementById('hoy-fecha').textContent = fechaLarga.charAt(0).toUpperCase() + fechaLarga.slice(1);
   document.getElementById('kpis').innerHTML = `
     <div><div class="lbl">Clientes activos</div><div class="val">${activos.length}</div><div class="sub">de ${DB.clientes.length} en total</div></div>
-    <div><div class="lbl">Ingresos de ${nombreMes}</div><div class="val white">${ing.toLocaleString('es-ES')} €</div>
-      <div class="sub"><span class="${delta >= 0 ? 'up' : 'down'}">${delta >= 0 ? '▲' : '▼'} ${Math.abs(delta)} %</span> vs. mes anterior</div></div>
+    <div class="clic" data-goto="cuentas"><div class="lbl">Facturado 30 días</div><div class="val white">${fmtEur(ing)}</div>
+      <div class="sub"><span class="${delta >= 0 ? 'up' : 'down'}">${delta >= 0 ? '▲' : '▼'} ${Math.abs(delta)} %</span> vs. 30 días antes${pend.length ? ` · <span class="late">${fmtEur(pend.reduce((s, f) => s + f.total, 0))} sin cobrar</span>` : ''}</div></div>
     <div><div class="lbl">No vuelven</div><div class="val warn">${riesgo}</div><div class="sub">+${DIAS_RIESGO} días sin venir · ${perdidos} perdidos</div></div>
     <div><div class="lbl">Bonos por renovar</div><div class="val white">${tareas.filter(t => t.tipo === 'Renovar').length}</div><div class="sub">${tareas.length} tareas pendientes</div></div>`;
+
+  // Aviso de bonos a punto de acabarse
+  const porAcabar = DB.clientes.filter(bonoPorAcabar).sort((a, b) => a.bono.restantes - b.bono.restantes);
+  document.getElementById('aviso-bonos').innerHTML = porAcabar.length ? `
+    <div class="aviso">
+      <div class="aviso-t"><b>⚠ ${porAcabar.length} ${porAcabar.length === 1 ? 'bono se acaba' : 'bonos se acaban'}</b><span>Renuévalos antes de que el cliente se enfríe</span></div>
+      <div class="aviso-l">${porAcabar.map(c => `<button class="aviso-c" data-renovar="${c.id}">${avatar(c, 'sm')}<span><b>${esc(nombreCorto(c))} ${esc(c.nombre.split(' ')[1] || '')}</b><small>${c.bono.restantes === 0 ? 'Agotado' : c.bono.caduca < HOY_ISO ? 'Caducado' : c.bono.restantes <= DB.ajustes.avisoSesiones ? `Queda${c.bono.restantes === 1 ? '' : 'n'} ${c.bono.restantes}` : `Caduca ${fmtFecha(c.bono.caduca)}`}</small></span><em>Renovar</em></button>`).join('')}</div>
+    </div>` : '';
 
   // Agenda
   const ag = agendaHoy();
   const ahora = new Date(), hm = String(ahora.getHours()).padStart(2,'0') + ':' + String(ahora.getMinutes()).padStart(2,'0');
-  const idxNext = ag.findIndex(s => !s.hecho && s.hora >= hm);
-  document.getElementById('agenda-n').textContent = `${ag.filter(s => s.hecho).length}/${ag.length} hechas`;
+  const idxNext = ag.findIndex(s => s.estado === 'pendiente' && s.hora >= hm);
+  const vivas = ag.filter(s => s.estado !== 'movida');
+  document.getElementById('agenda-n').textContent = `${vivas.filter(s => s.estado !== 'pendiente').length}/${vivas.length} gestionadas`;
   document.getElementById('agenda').innerHTML = ag.map((s, i) => {
+    if (s.leadId) {
+      const l = lead(s.leadId); if (!l) return '';
+      const txt = s.estado === 'asistio' ? '✓ Se apuntó' : s.estado === 'novino' ? 'No se apuntó' : '';
+      return `<div class="slot prueba ${s.estado !== 'pendiente' ? 'done' : ''} ${i === idxNext ? 'next' : ''}">
+        <div class="hora">${s.hora}</div>${avatarLead(l, '')}
+        <div><div class="who" data-goto="embudo">${esc(l.nombre)} ${i === idxNext ? '<span class="nowtag">SIGUIENTE</span>' : ''} <span class="badge b-prueba">Clase de prueba</span></div>
+          <div class="meta">Interesado · ${esc(l.origen)} · ${esc(l.objetivo)}</div></div>
+        <div class="row" style="flex-wrap:nowrap">${s.estado === 'pendiente' ? `
+          <button class="btn sm wa" data-walead="${l.id}" data-tipo="RecordatorioPrueba" title="Confirmar por WhatsApp" aria-label="Confirmar por WhatsApp">${ICON_WA}</button>
+          <button class="btn sm" data-mover="${l.id}" data-a="perdido">No se apunta</button>
+          <button class="btn sm pri" data-mover="${l.id}" data-a="cliente">Se apunta ✓</button>` : `<span class="est est-${s.estado === 'asistio' ? 'ok' : 'gris'}">${txt}</span>`}</div>
+      </div>`;
+    }
     const c = cliente(s.clienteId); if (!c) return '';
-    return `<div class="slot ${s.hecho ? 'done' : ''} ${i === idxNext ? 'next' : ''}">
+    const est = ESTADO_CITA[s.estado];
+    const txtEst = s.estado === 'movida' && s.a ? `Movida al ${fmtFecha(s.a.fecha)} · ${s.a.hora}` : est?.txt;
+    return `<div class="slot ${s.estado !== 'pendiente' ? 'done' : ''} ${i === idxNext ? 'next' : ''}">
       <div class="hora">${s.hora}</div>
       ${avatar(c)}
-      <div><div class="who" data-ficha="${c.id}">${esc(c.nombre)} ${i === idxNext ? '<span class="nowtag">SIGUIENTE</span>' : ''}</div>
+      <div><div class="who" data-ficha="${c.id}">${esc(c.nombre)} ${i === idxNext ? '<span class="nowtag">SIGUIENTE</span>' : ''}${s.desde ? ' <span class="badge b-manual">Reprogramada</span>' : ''}</div>
         <div class="meta">${esc(c.objetivo)} ${sellos(c.bono)}</div></div>
       <div class="row" style="flex-wrap:nowrap">
-        ${s.hecho ? '' : `<button class="btn sm wa" data-wa="${c.id}" data-tipo="Recordatorio" data-hora="${s.hora}" title="Enviar recordatorio por WhatsApp" aria-label="Recordatorio por WhatsApp">${ICON_WA}</button>`}
-        ${s.hecho ? '<button class="btn sm ok">✓ Hecho</button>' : `<button class="btn sm pri" data-checkin="${i}">Check-in</button>`}
+        ${s.estado === 'pendiente' ? `
+          <button class="btn sm wa" data-wa="${c.id}" data-tipo="Recordatorio" data-hora="${s.hora}" title="Enviar recordatorio por WhatsApp" aria-label="Recordatorio por WhatsApp">${ICON_WA}</button>
+          <button class="btn sm" data-gestionar="${s.id}" title="Cancelar, no vino o reprogramar">Gestionar</button>
+          <button class="btn sm" data-clase="${c.id}" data-cita="${s.id}" title="Preparar la clase según su progresión">Clase</button>
+          <button class="btn sm pri" data-checkin="${s.id}">Check-in</button>` : `
+          <span class="est est-${est.cls}">${txtEst}</span>
+          <button class="btn sm ghost" data-deshacer="${s.id}" title="Deshacer">↶</button>`}
       </div>
     </div>`;
   }).join('') || '<div class="empty">Hoy no hay sesiones.</div>';
+
+  // Próximas citas (días siguientes)
+  const prox = Object.keys(DB.agenda).filter(f => f > HOY_ISO).sort()
+    .flatMap(f => citasDe(f).filter(s => s.estado === 'pendiente').map(s => ({ ...s, f }))).slice(0, 5);
+  document.getElementById('proximas').innerHTML = prox.length ? `<div class="prox"><span class="prox-t">Próximos días</span>${prox.map(s => {
+    const dia = parse(s.f).toLocaleDateString('es-ES', { weekday:'short', day:'numeric' });
+    if (s.leadId) { const l = lead(s.leadId); return l ? `<span class="prox-i" data-goto="embudo"><b>${dia} · ${s.hora}</b> ${esc(l.nombre.split(' ')[0])} · prueba</span>` : ''; }
+    const c = cliente(s.clienteId); if (!c) return '';
+    return `<span class="prox-i" data-ficha="${c.id}"><b>${dia} · ${s.hora}</b> ${esc(nombreCorto(c))}</span>`; }).join('')}</div>` : '';
 
   document.getElementById('urg-n').textContent = `${tareas.length} pendientes`;
   document.getElementById('hoy-tareas').innerHTML = tareas.slice(0, 6).map(itemTarea).join('') || '<li class="empty">Nada pendiente.</li>';
@@ -780,18 +1542,67 @@ function pintarTareas(){
    Embudo de interesados (leads)
    ========================================================= */
 const lead = id => DB.leads.find(l => l.id === id);
-const avatarLead = l => `<div class="av sm" style="background:${AVATAR_COLORES[(l.id + 3) % AVATAR_COLORES.length]}">${esc(iniciales(l.nombre))}</div>`;
+const avatarLead = (l, tam = 'sm') => `<div class="av ${tam}" style="background:${AVATAR_COLORES[(l.id + 3) % AVATAR_COLORES.length]}">${esc(iniciales(l.nombre))}</div>`;
+
+const fmtDia = f => parse(f).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+const fmtDiaCorto = f => f === HOY_ISO ? 'Hoy' : f === sumarDias(HOY_ISO, 1) ? 'Mañana' : parse(f).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+/* "Cliente" provisional para usar los mensajes de WhatsApp con un interesado */
+const leadComoCliente = l => ({ id: 900 + l.id, nombre: l.nombre, telefono: l.telefono, objetivo: l.objetivo, esLead: true, ref: l });
+function quitarCita(citaId){ for (const f in DB.agenda) DB.agenda[f] = DB.agenda[f].filter(x => x.id !== citaId); }
+/* Cierra la cita de prueba cuando el interesado se apunta o se pierde */
+function cerrarCitaPrueba(l, estado){
+  if (!l.prueba) return;
+  const { s: cita } = buscarCita(l.prueba.citaId);
+  if (!cita || cita.estado !== 'pendiente') return;
+  if (l.prueba.fecha > HOY_ISO && estado !== 'asistio') quitarCita(cita.id);   // era futura: se libera el hueco
+  else cita.estado = estado;
+}
 
 function moverLead(id, etapa){
   const l = lead(id); if (!l || l.etapa === etapa) return;
   if (etapa === 'cliente') { convertirLead(l); return; }
+  if (etapa === 'prueba') { agendarPrueba(l); return; }
   if (etapa === 'perdido') {
     const motivo = prompt(`¿Por qué no se apunta ${l.nombre}? (precio, horario, no contesta…)`, '');
     if (motivo === null) return;
     if (motivo.trim()) l.nota = `Motivo: ${motivo.trim()}`;
+    cerrarCitaPrueba(l, 'novino');
   }
   l.etapa = etapa; l.cambio = HOY_ISO;
   guardar(); pintar();
+}
+
+/* Agendar (o reprogramar) la clase de prueba: crea la cita en la agenda */
+function agendarPrueba(l){
+  const d = document.getElementById('dlg-cita');
+  const ocupada = (fecha, h) => citasDe(fecha).some(o => o.hora === h && o.estado === 'pendiente' && o.id !== l.prueba?.citaId);
+  const opHoras = fecha => HORAS.map(h => `<option ${ocupada(fecha, h) ? 'disabled' : ''}>${h}</option>`).join('');
+  const f0 = l.prueba && l.prueba.fecha >= HOY_ISO ? l.prueba.fecha : sumarDias(HOY_ISO, 1);
+  d.innerHTML = `
+    <div class="dh">${avatarLead(l, '')}<div class="grow"><h2>${l.prueba ? 'REPROGRAMAR' : 'AGENDAR'} CLASE DE PRUEBA</h2><div class="muted" style="margin-top:4px">${esc(l.nombre)} · ${esc(l.origen)} · ${esc(l.objetivo)}</div></div>
+      <button class="btn sm" data-cerrar aria-label="Cerrar">✕</button></div>
+    <div class="db"><form class="f" id="fp">
+      <label>Día<input type="date" name="fecha" value="${f0}" min="${HOY_ISO}" required></label>
+      <label>Hora<select name="hora">${opHoras(f0)}</select></label>
+      <p class="full muted" style="margin:0;text-transform:none;letter-spacing:0;font-weight:400">La clase de prueba es gratis. Aparecerá en la agenda de ese día y te prepararé el WhatsApp para confirmársela.</p>
+      <div class="full row" style="justify-content:flex-end"><button type="button" class="btn" data-cerrar>Cancelar</button><button class="btn pri">Agendar y confirmar por WhatsApp</button></div>
+    </form></div>`;
+  d.querySelectorAll('[data-cerrar]').forEach(b => b.onclick = () => d.close());
+  const f = d.querySelector('#fp');
+  f.fecha.onchange = () => { f.hora.innerHTML = opHoras(f.fecha.value); };
+  f.onsubmit = e => {
+    e.preventDefault();
+    if (!f.hora.value || ocupada(f.fecha.value, f.hora.value)) { alert('Esa hora está ocupada. Elige otra.'); return; }
+    if (l.prueba) quitarCita(l.prueba.citaId);
+    const cita = { id: nuevaCitaId(), leadId: l.id, hora: f.hora.value, estado: 'pendiente' };
+    (DB.agenda[f.fecha.value] = DB.agenda[f.fecha.value] || []).push(cita);
+    l.prueba = { fecha: f.fecha.value, hora: f.hora.value, citaId: cita.id };
+    l.etapa = 'prueba'; l.cambio = HOY_ISO; l.ultimoContacto = HOY_ISO;
+    guardar(); d.close(); pintar();
+    toast(`Clase de prueba: ${fmtDiaCorto(l.prueba.fecha)} a las ${l.prueba.hora}`);
+    abrirWhatsApp(leadComoCliente(l), 'RecordatorioPrueba');
+  };
+  d.showModal();
 }
 
 /* Al pasar a "Cliente" se abre el alta con sus datos ya rellenos */
@@ -799,16 +1610,18 @@ function convertirLead(l){
   if (l.clienteId && cliente(l.clienteId)) { abrirFicha(l.clienteId); return; }
   abrirFormulario(null, { nombre: l.nombre, telefono: l.telefono, origen: l.origen, objetivo: l.objetivo, nota: l.nota }, cid => {
     l.etapa = 'cliente'; l.cambio = HOY_ISO; l.clienteId = cid;
+    cerrarCitaPrueba(l, 'asistio');
   });
 }
 
 function pintarEmbudo(){
   const L = DB.leads;
-  const abiertos = L.filter(l => l.etapa === 'interesado' || l.etapa === 'prueba').length;
+  const inter = L.filter(l => l.etapa === 'interesado'), pruebas = L.filter(l => l.etapa === 'prueba');
+  const sinResp = inter.filter(l => !l.ultimoContacto && diasDesde(l.fecha) >= 1);
   const ganados = L.filter(l => l.etapa === 'cliente').length, perdidos = L.filter(l => l.etapa === 'perdido').length;
   const conv = ganados + perdidos ? Math.round(ganados / (ganados + perdidos) * 100) : 0;
+  const proxPrueba = pruebas.filter(l => l.prueba && l.prueba.fecha >= HOY_ISO).sort((a, b) => (a.prueba.fecha + a.prueba.hora).localeCompare(b.prueba.fecha + b.prueba.hora))[0];
 
-  // Conversión por canal
   const canales = ORIGENES.map(o => {
     const g = L.filter(l => l.origen === o && l.etapa === 'cliente').length;
     const p = L.filter(l => l.origen === o && l.etapa === 'perdido').length;
@@ -817,30 +1630,55 @@ function pintarEmbudo(){
   const mejor = canales.find(c => c.total);
 
   document.getElementById('kpis-embudo').innerHTML = `
-    <div><div class="lbl">En el embudo</div><div class="val">${abiertos}</div><div class="sub">interesados sin cerrar</div></div>
-    <div><div class="lbl">Tasa de conversión</div><div class="val white">${conv} %</div><div class="sub">${ganados} se apuntan · ${perdidos} se pierden</div></div>
-    <div><div class="lbl">Mejor canal</div><div class="val white" style="font-size:44px;margin-top:16px">${mejor ? esc(mejor.o) : '—'}</div><div class="sub">${mejor ? `${mejor.pct} % se apunta (${mejor.g} de ${mejor.total})` : 'Aún sin datos'}</div></div>`;
+    <div><div class="lbl">Interesados</div><div class="val" style="color:var(--blue)">${inter.length}</div><div class="sub">${sinResp.length ? `<span class="late">${sinResp.length} sin contestar</span>` : 'todos contestados'}</div></div>
+    <div><div class="lbl">Clases de prueba</div><div class="val">${pruebas.length}</div><div class="sub">${proxPrueba ? `próxima: ${fmtDiaCorto(proxPrueba.prueba.fecha).toLowerCase()} ${proxPrueba.prueba.hora}` : 'ninguna agendada'}</div></div>
+    <div><div class="lbl">Se apuntan</div><div class="val white">${conv} %</div><div class="sub">${ganados} clientes · ${perdidos} perdidos</div></div>
+    <div><div class="lbl">Mejor canal</div><div class="val white" style="font-size:40px;margin-top:14px">${mejor ? esc(mejor.o) : '—'}</div><div class="sub">${mejor ? `${mejor.pct} % se apunta (${mejor.g} de ${mejor.total})` : 'Aún sin datos'}</div></div>`;
 
-  document.getElementById('kanban').innerHTML = ETAPAS.map(et => {
-    const items = L.filter(l => l.etapa === et.id).sort((a, b) => b.cambio.localeCompare(a.cambio));
-    return `<div class="col" data-etapa="${et.id}">
-      <div class="col-h" style="--c:${et.color}"><b>${et.nombre}</b><span>${items.length}</span></div>
-      ${items.map(l => {
-        const dias = diasDesde(l.cambio);
-        let acc = '';
-        if (et.id === 'interesado') acc = `<button class="btn pri" data-mover="${l.id}" data-a="prueba">Agendar prueba →</button><button class="btn ghost" data-mover="${l.id}" data-a="perdido">Perdido</button>`;
-        if (et.id === 'prueba') acc = `<button class="btn pri" data-mover="${l.id}" data-a="cliente">Se apunta ✓</button><button class="btn ghost" data-mover="${l.id}" data-a="perdido">No se apunta</button>`;
-        if (et.id === 'cliente') acc = l.clienteId && cliente(l.clienteId) ? `<button class="btn" data-ficha="${l.clienteId}">Ver ficha</button>` : '';
-        if (et.id === 'perdido') acc = `<button class="btn ghost" data-mover="${l.id}" data-a="interesado">Reactivar</button>`;
-        return `<div class="lead" draggable="true" data-lead="${l.id}">
-          <div class="top">${avatarLead(l)}<div><div class="nm">${esc(l.nombre)}</div><div class="meta2">${esc(l.origen)} · ${esc(l.objetivo)}</div></div></div>
-          ${l.nota ? `<p class="nota">${esc(l.nota)}</p>` : ''}
-          <div class="meta2" style="margin-top:6px">${et.id === 'cliente' || et.id === 'perdido' ? 'Cerrado' : 'En esta etapa'} ${haceTxt(dias)}</div>
-          ${acc ? `<div class="acc">${acc}</div>` : ''}
-        </div>`;
-      }).join('') || '<div class="empty" style="font-size:13px">Arrastra aquí</div>'}
+  const waBtn = (l, tipo, txt) => `<button class="btn wa" data-walead="${l.id}" data-tipo="${tipo}">${ICON_WA}${txt}</button>`;
+  const tarjeta = l => {
+    let estado = '', acc = '';
+    if (l.etapa === 'interesado') {
+      const d = diasDesde(l.fecha);
+      estado = l.ultimoContacto ? `<span class="chip-ok">Contactado ${haceTxt(diasDesde(l.ultimoContacto))}</span>`
+        : d >= 1 ? `<span class="chip-warn pulse">Sin contestar · llegó ${haceTxt(d)}</span>` : '<span class="chip-ok">Nuevo · llegó hoy</span>';
+      acc = `${waBtn(l, 'Prueba', 'Invitar')}<button class="btn pri" data-mover="${l.id}" data-a="prueba">Agendar prueba →</button><button class="btn ghost" data-mover="${l.id}" data-a="perdido">Perdido</button>`;
+    } else {
+      const pr = l.prueba;
+      if (!pr) { estado = '<span class="chip-warn">Sin fecha</span>'; acc = `<button class="btn pri" data-mover="${l.id}" data-a="prueba">Poner fecha</button><button class="btn ghost" data-mover="${l.id}" data-a="perdido">No se apunta</button>`; }
+      else {
+        const pasado = pr.fecha < HOY_ISO, hoy = pr.fecha === HOY_ISO;
+        estado = `<span class="fecha-prueba ${hoy ? 'hoy' : pasado ? 'pasada' : ''}">📅 ${fmtDiaCorto(pr.fecha)} · ${pr.hora}${pasado ? ' · ¿se apunta?' : ''}</span>`;
+        acc = (hoy || pasado)
+          ? `<button class="btn pri" data-mover="${l.id}" data-a="cliente">Se apunta ✓</button><button class="btn ghost" data-mover="${l.id}" data-a="perdido">No se apunta</button>`
+          : `${waBtn(l, 'RecordatorioPrueba', 'Recordar')}<button class="btn" data-mover="${l.id}" data-a="prueba" data-reprog="1">Cambiar fecha</button><button class="btn ghost" data-mover="${l.id}" data-a="perdido">Cancela</button>`;
+      }
+    }
+    return `<div class="lead" draggable="true" data-lead="${l.id}">
+      <div class="top">${avatarLead(l)}<div><div class="nm">${esc(l.nombre)}</div><div class="meta2">${esc(l.origen)} · ${esc(l.objetivo)}</div></div></div>
+      ${l.nota ? `<p class="nota">${esc(l.nota)}</p>` : ''}
+      <div style="margin-top:8px">${estado}</div>
+      <div class="acc">${acc}</div>
     </div>`;
-  }).join('');
+  };
+  const col = (et, items, vacio) => `<div class="col" data-etapa="${et.id}">
+      <div class="col-h" style="--c:${et.color}"><b>${et.nombre}</b><span>${items.length}</span></div>
+      ${items.map(tarjeta).join('') || `<div class="empty" style="font-size:13px">${vacio}</div>`}
+    </div>`;
+  const ordenInter = inter.sort((a, b) => (!!a.ultimoContacto - !!b.ultimoContacto) || a.fecha.localeCompare(b.fecha));
+  const ordenPrueba = pruebas.sort((a, b) => ((a.prueba?.fecha || '9') + (a.prueba?.hora || '')).localeCompare((b.prueba?.fecha || '9') + (b.prueba?.hora || '')));
+  document.getElementById('kanban').innerHTML =
+    col(ETAPAS[0], ordenInter, 'Nadie nuevo. Añade interesados que te escriban por Instagram, la web o Google.') +
+    col(ETAPAS[1], ordenPrueba, 'Arrastra aquí un interesado para agendar su clase de prueba.');
+
+  const cerrados = etapa => L.filter(l => l.etapa === etapa).sort((a, b) => b.cambio.localeCompare(a.cambio));
+  const mini = l => l.etapa === 'cliente'
+    ? `<span class="mini" draggable="true" data-lead="${l.id}" ${l.clienteId && cliente(l.clienteId) ? `data-ficha="${l.clienteId}"` : ''} title="Se apuntó ${haceTxt(diasDesde(l.cambio))}">${avatarLead(l)}${esc(l.nombre.split(' ').slice(0, 2).join(' '))}</span>`
+    : `<span class="mini" draggable="true" data-lead="${l.id}" title="${esc(l.nota || 'Sin motivo')}">${avatarLead(l)}${esc(l.nombre.split(' ').slice(0, 2).join(' '))}<small>${esc((l.nota || '').replace(/^Motivo:\s*/, '').split(/[.,]/)[0])}</small><button class="reac" data-mover="${l.id}" data-a="interesado" title="Reactivar" aria-label="Reactivar a ${esc(l.nombre)}">↺</button></span>`;
+  const cl = cerrados('cliente'), pe = cerrados('perdido');
+  document.getElementById('cerrados').innerHTML = `
+    <div class="col cz" data-etapa="cliente"><div class="cz-h"><b style="color:#4ef0b4">✓ Se apuntaron</b><span>${cl.length}</span></div><div class="chips2">${cl.map(mini).join('') || '<span class="muted">Todavía nadie</span>'}</div></div>
+    <div class="col cz" data-etapa="perdido"><div class="cz-h"><b style="color:var(--red)">✗ Perdidos</b><span>${pe.length}</span></div><div class="chips2">${pe.map(mini).join('') || '<span class="muted">Ninguno</span>'}</div></div>`;
 
   document.getElementById('canales').innerHTML = canales.map(c => `
     <div class="canal"><span>${esc(c.o)}</span><div class="barra"><i style="width:${c.pct}%"></i></div><b>${c.total ? c.pct + ' %' : '—'}</b></div>`).join('');
@@ -877,7 +1715,7 @@ document.addEventListener('dragover', e => { const col = e.target.closest?.('.co
 document.addEventListener('drop', e => { const col = e.target.closest?.('.col'); if (col && arrastrando) { e.preventDefault(); const id = arrastrando; arrastrando = null; col.classList.remove('over'); moverLead(id, col.dataset.etapa); } });
 
 function pintar(){
-  pintarHoy(); pintarClientes(); pintarTareas(); pintarEmbudo();
+  pintarHoy(); pintarClientes(); pintarTareas(); pintarEmbudo(); pintarCuentas();
   const d = document.getElementById('dlg-ficha');
   if (d.open) abrirFicha(Number(d.dataset.id));
 }
@@ -953,7 +1791,7 @@ function abrirFicha(id){
   const hist = DB.actividades.filter(a => a.clienteId === id).sort((x, y) => y.fecha.localeCompare(x.fecha) || y.id - x.id);
   const total = hist.reduce((s, a) => s + a.importe, 0);
   const tareasC = tareasPendientes().filter(t => t.c.id === id);
-  const opBonos = Object.keys(BONOS).map(k => `<option value="${k}">Bono ${k} sesiones · ${fmtEur(BONOS[k].precio)}</option>`).join('');
+  const facC = DB.facturas.filter(f => f.clienteId === id).sort((x, y) => y.num.localeCompare(x.num));
 
   d.innerHTML = `
     <div class="dh">${avatar(c, 'lg')}<div class="grow"><h2>${esc(c.nombre)}</h2><div style="margin-top:6px">${badge(estadoVisible(c))}</div></div>
@@ -967,6 +1805,7 @@ function abrirFicha(id){
         <div><span>Objetivo</span>${esc(c.objetivo)}</div>
         <div><span>Última sesión</span>${u ? haceTxt(diasDesde(u)) : 'Nunca'}</div>
         <div><span>Total facturado</span><b style="color:var(--lime)">${fmtEur(total)}</b></div>
+        ${c.nif ? `<div><span>NIF</span>${esc(c.nif)}</div>` : ''}
         <div><span>Estado</span>
           <select id="f-estado">${['activo','pausa','perdido'].map(e => `<option value="${e}" ${c.estado===e?'selected':''}>${ETIQUETA[e]}</option>`).join('')}</select></div>
         ${c.nota ? `<div style="grid-column:1/-1"><span>Nota</span>${esc(c.nota)}</div>` : ''}
@@ -977,13 +1816,18 @@ function abrirFicha(id){
         ${b ? `<div style="margin-bottom:10px">${sellos(b, true)}</div>
                <div class="muted">${b.restantes} de ${b.sesiones} sesiones restantes · comprado el ${fmtFecha(b.compra)} · caduca el ${fmtFecha(b.caduca)}</div>` : '<div class="muted">Sin bono activo</div>'}
         <div class="row" style="margin-top:14px">
-          <button class="btn pri" id="f-sesion">Registrar sesión</button>
-          <select id="f-tipobono">${opBonos}</select>
-          <button class="btn" id="f-vender">Vender bono</button>
+          <button class="btn pri" data-clase="${c.id}">Preparar clase</button>
+          <button class="btn" id="f-sesion">Registrar sesión</button>
+          <button class="btn" id="f-vender">${b ? 'Renovar bono' : 'Vender bono'}</button>
         </div>
       </div>
 
       ${bloqueProgreso(c)}
+
+      <div class="box">
+        <h3>Facturas <span class="n">${facC.length} · ${fmtEur2(facC.reduce((s, f) => s + f.total, 0))}${facC.some(f => f.estado === 'pendiente') ? ` · <span class="late">${facC.filter(f => f.estado === 'pendiente').length} sin cobrar</span>` : ''}</span></h3>
+        ${facC.length ? `<ul class="list fac-mini">${facC.slice(0, 5).map(f => `<li><b class="mono">${f.num}</b><span class="muted">${fmtFecha(f.fecha)}</span><span class="grow txt">${esc(f.concepto.replace(' de entrenamiento personal', ''))}</span><b>${fmtEur2(f.total)}</b>${badgeFactura(f)}${f.estado === 'pendiente' ? `<button class="btn sm pri" data-cobrar="${f.id}">Cobrar</button>` : ''}<button class="btn sm ghost" data-verfac="${f.id}">Ver</button></li>`).join('')}</ul>` : '<div class="muted">Sin facturas todavía.</div>'}
+      </div>
 
       <div class="box">
         <h3>Registrar contacto</h3>
@@ -1016,14 +1860,7 @@ function abrirFicha(id){
   d.querySelector('#f-editar').onclick = () => { d.close(); abrirFormulario(id); };
   d.querySelector('#f-estado').onchange = e => { c.estado = e.target.value; guardar(); pintar(); };
   d.querySelector('#f-sesion').onclick = () => { if (registrarSesion(c)) { guardar(); pintar(); } };
-  d.querySelector('#f-vender').onclick = () => {
-    const k = Number(d.querySelector('#f-tipobono').value), info = BONOS[k];
-    if (!confirm(`¿Vender a ${c.nombre} un bono de ${k} sesiones por ${fmtEur(info.precio)}?`)) return;
-    c.bono = { sesiones: k, restantes: k, compra: HOY_ISO, caduca: sumarDias(HOY_ISO, info.validez) };
-    c.estado = 'activo';
-    addAct('venta', info.precio, `Bono ${k} sesiones`);
-    guardar(); pintar();
-  };
+  d.querySelector('#f-vender').onclick = () => avisoBono(c, true);
   d.querySelector('#f-contacto').onclick = () => {
     const tipo = d.querySelector('#f-tipocont').value, nota = d.querySelector('#f-notacont').value.trim();
     addAct(tipo, 0, nota || `${TIPO_ACT[tipo]} con el cliente`);
@@ -1063,7 +1900,9 @@ function abrirFormulario(id, previo = null, alCrear = null){
         <label>Email<input name="email" type="email" value="${esc(v.email)}" placeholder="nombre@example.com"></label>
         <label>¿Cómo nos conoció?<select name="origen">${opt(ORIGENES, v.origen)}</select></label>
         <label>Objetivo<select name="objetivo">${opt(OBJETIVOS, v.objetivo)}</select></label>
-        ${c ? '' : `<label class="full">Bono inicial<select name="bono"><option value="">Sin bono por ahora</option>${Object.keys(BONOS).map(k => `<option value="${k}">Bono ${k} sesiones · ${fmtEur(BONOS[k].precio)}</option>`).join('')}</select></label>`}
+        <label class="full">NIF <span style="text-transform:none;letter-spacing:0;font-weight:400">(opcional, solo si pide factura completa)</span><input name="nif" value="${esc(v.nif)}" placeholder="12345678Z"></label>
+        ${c ? '' : `<label>Bono inicial<select name="bono"><option value="">Sin bono por ahora</option>${Object.keys(BONOS).map(k => `<option value="${k}">Bono ${k} sesiones · ${fmtEur(BONOS[k].precio)}</option>`).join('')}</select></label>
+        <label>Forma de pago<select name="pago">${METODOS.map(m => `<option>${m}</option>`).join('')}<option value="pendiente">Pendiente de cobro</option></select></label>`}
         <label class="full">Nota (lesiones, horarios, preferencias…)<textarea name="nota" rows="2">${esc(v.nota)}</textarea></label>
         <div class="full row" style="justify-content:flex-end"><button type="button" class="btn" id="fm-cancel">Cancelar</button><button class="btn pri">Guardar</button></div>
       </form>
@@ -1072,7 +1911,7 @@ function abrirFormulario(id, previo = null, alCrear = null){
   d.querySelector('#fm').onsubmit = e => {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.target));
-    const datos = { nombre: f.nombre.trim(), telefono: f.telefono.trim(), email: f.email.trim(), origen: f.origen, objetivo: f.objetivo, nota: f.nota.trim() };
+    const datos = { nombre: f.nombre.trim(), telefono: f.telefono.trim(), email: f.email.trim(), nif: f.nif.trim().toUpperCase(), origen: f.origen, objetivo: f.objetivo, nota: f.nota.trim() };
     let cid;
     if (c) { Object.assign(c, datos); cid = c.id; }
     else {
@@ -1080,11 +1919,7 @@ function abrirFormulario(id, previo = null, alCrear = null){
       const nuevo = { id: cid, ...datos, estado: 'activo', alta: HOY_ISO, bono: null };
       DB.clientes.push(nuevo);
       DB.actividades.push({ id: nextId(DB.actividades), clienteId: cid, fecha: HOY_ISO, tipo: 'whatsapp', importe: 0, nota: previo ? `Se apunta tras la clase de prueba (llegó por ${datos.origen})` : `Primer contacto vía ${datos.origen}` });
-      if (f.bono) {
-        const k = Number(f.bono);
-        nuevo.bono = { sesiones: k, restantes: k, compra: HOY_ISO, caduca: sumarDias(HOY_ISO, BONOS[k].validez) };
-        DB.actividades.push({ id: nextId(DB.actividades), clienteId: cid, fecha: HOY_ISO, tipo: 'venta', importe: BONOS[k].precio, nota: `Bono ${k} sesiones` });
-      }
+      if (f.bono) venderBono(nuevo, Number(f.bono), f.pago);
     }
     if (alCrear && !c) alCrear(cid);
     guardar(); d.close(); pintar(); abrirFicha(cid);
@@ -1093,18 +1928,400 @@ function abrirFormulario(id, previo = null, alCrear = null){
 }
 
 /* =========================================================
+   Cuentas: facturas y cobros
+   ========================================================= */
+const badgeFactura = f => f.estado === 'cobrada' ? `<span class="badge b-cobrada" title="Cobrada por ${esc(f.metodo)}">✓ ${esc(f.metodo)}</span>` : `<span class="badge b-pendiente pulse">Pendiente</span>`;
+const trimestre = fecha => Math.floor((Number(fecha.slice(5, 7)) - 1) / 3) + 1;
+function enPeriodo(fecha, periodo){
+  if (!periodo) return true;
+  if (fecha.slice(0, 4) !== HOY_ISO.slice(0, 4)) return false;
+  if (periodo === 'año') return true;
+  if (periodo === 'mes') return fecha.slice(0, 7) === HOY_ISO.slice(0, 7);
+  return trimestre(fecha) === trimestre(HOY_ISO);
+}
+function facturasFiltradas(){
+  const q = sinAcentos(document.getElementById('buscar-fac').value.trim());
+  const est = document.getElementById('filtro-fac-estado').value, per = document.getElementById('filtro-fac-periodo').value;
+  return DB.facturas.filter(f => {
+    const c = cliente(f.clienteId);
+    return (!est || f.estado === est) && enPeriodo(f.fecha, per) &&
+      (!q || sinAcentos(`${f.num} ${c?.nombre} ${f.concepto}`).includes(q));
+  }).sort((a, b) => b.num.localeCompare(a.num));
+}
+function pintarCuentas(){
+  const T = trimestre(HOY_ISO), año = HOY_ISO.slice(0, 4);
+  const delTrim = DB.facturas.filter(f => enPeriodo(f.fecha, 'trimestre'));
+  const delMes = DB.facturas.filter(f => diasDesde(f.fecha) < 30);
+  const pend = DB.facturas.filter(f => f.estado === 'pendiente');
+  const suma = (l, k) => l.reduce((s, f) => s + f[k], 0);
+  const R = resumenTrimestre(año, T);
+  document.getElementById('kpis-cuentas').innerHTML = `
+    <div><div class="lbl">Facturado 30 días</div><div class="val">${fmtEur(suma(delMes, 'total'))}</div><div class="sub">${delMes.length} facturas · base ${fmtEur(suma(delMes, 'base'))}</div></div>
+    <div><div class="lbl">Pendiente de cobro</div><div class="val warn">${fmtEur(suma(pend, 'total'))}</div><div class="sub">${pend.length} ${pend.length === 1 ? 'factura' : 'facturas'} sin cobrar</div></div>
+    <div class="clic" data-tab="trimestre"><div class="lbl">Beneficio ${T}T ${año}</div><div class="val white">${fmtEur(R.benef)}</div><div class="sub">ingresos ${fmtEur(R.ingT)} − gastos ${fmtEur(R.gasT)}</div></div>
+    <div class="clic" data-tab="trimestre"><div class="lbl">Apartar para Hacienda</div><div class="val warn">${fmtEur(Math.max(0, R.res303) + R.res130)}</div><div class="sub">303 + 130 · hasta el ${R.plazo.txt}</div></div>`;
+  pintarGastos(); pintarTrimestre();
+  const lista = facturasFiltradas();
+  document.getElementById('tabla-facturas').innerHTML = lista.map(f => {
+    const c = cliente(f.clienteId);
+    return `<tr>
+      <td><b class="mono">${f.num}</b></td><td class="nw hide-m">${fmtFecha(f.fecha)}</td>
+      <td class="nw"><span class="who" data-ficha="${f.clienteId}">${esc(c ? c.nombre : '—')}</span><div class="s">${esc(f.concepto.replace(' de entrenamiento personal', ''))}</div></td>
+      <td class="num hide-m">${fmtEur2(f.base)}</td><td class="num hide-m muted">${fmtEur2(f.iva)}</td><td class="num"><b>${fmtEur2(f.total)}</b></td>
+      <td>${badgeFactura(f)}</td>
+      <td class="acc">${f.estado === 'pendiente' ? `<button class="btn sm pri" data-cobrar="${f.id}">Cobrar</button>` : ''}<button class="btn sm ghost" data-verfac="${f.id}">Ver</button></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="8" class="empty">No hay facturas con estos filtros.</td></tr>';
+  document.getElementById('pie-facturas').innerHTML = lista.length ? `<tr><td colspan="3" class="hide-m"><b>${lista.length} facturas</b></td>
+    <td class="num hide-m"><b>${fmtEur2(suma(lista, 'base'))}</b></td><td class="num hide-m"><b>${fmtEur2(suma(lista, 'iva'))}</b></td><td class="num"><b>${fmtEur2(suma(lista, 'total'))}</b></td><td colspan="2"></td></tr>` : '';
+}
+
+/* ---------- Gastos ---------- */
+function gastosFiltrados(){
+  const q = sinAcentos(document.getElementById('buscar-gas').value.trim());
+  const cat = document.getElementById('filtro-gas-cat').value, per = document.getElementById('filtro-gas-periodo').value;
+  return DB.gastos.filter(g => (!cat || g.categoria === cat) && enPeriodo(g.fecha, per) && (!q || sinAcentos(`${g.proveedor} ${g.concepto}`).includes(q)))
+    .sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id - a.id);
+}
+function pintarGastos(){
+  const sel = document.getElementById('filtro-gas-cat');
+  if (sel.options.length === 1) sel.innerHTML += Object.keys(CATEGORIAS_GASTO).map(c => `<option>${c}</option>`).join('');
+  const lista = gastosFiltrados(), suma = k => lista.reduce((s, g) => s + g[k], 0);
+  document.getElementById('tabla-gastos').innerHTML = lista.map(g => `<tr>
+      <td class="nw hide-m">${fmtFecha(g.fecha)}</td>
+      <td class="nw"><b>${esc(g.proveedor)}</b><div class="s">${esc(g.concepto)}</div></td>
+      <td><span class="badge b-manual">${esc(g.categoria)}</span></td>
+      <td class="num hide-m">${fmtEur2(g.base)}</td><td class="num hide-m muted">${g.ivaPct ? fmtEur2(g.iva) : 'sin IVA'}</td><td class="num"><b>${fmtEur2(g.total)}</b></td>
+      <td class="acc"><button class="btn sm ghost" data-borrargasto="${g.id}" title="Borrar gasto" aria-label="Borrar gasto">✕</button></td>
+    </tr>`).join('') || '<tr><td colspan="7" class="empty">No hay gastos con estos filtros.</td></tr>';
+  document.getElementById('pie-gastos').innerHTML = lista.length ? `<tr><td class="hide-m"></td><td colspan="2"><b>${lista.length} gastos</b></td>
+    <td class="num hide-m"><b>${fmtEur2(suma('base'))}</b></td><td class="num hide-m"><b>${fmtEur2(suma('iva'))}</b></td><td class="num"><b>${fmtEur2(suma('total'))}</b></td><td></td></tr>` : '';
+}
+function nuevoGasto(){
+  const d = document.getElementById('dlg-cita');
+  d.innerHTML = `
+    <div class="dh"><div class="grow"><h2>NUEVO GASTO</h2></div><button class="btn sm" data-cerrar aria-label="Cerrar">✕</button></div>
+    <div class="db"><form class="f" id="fg">
+      <label>Fecha<input type="date" name="fecha" value="${HOY_ISO}" max="${HOY_ISO}" required></label>
+      <label>Categoría<select name="categoria">${Object.keys(CATEGORIAS_GASTO).map(c => `<option>${c}</option>`).join('')}</select></label>
+      <label>Proveedor *<input name="proveedor" required placeholder="Tienda deportiva Ejemplo"></label>
+      <label>Concepto<input name="concepto" placeholder="Kettlebell de 16 kg"></label>
+      <label>Importe total (IVA incluido) *<input name="total" type="number" min="0" step="0.01" required placeholder="60,50"></label>
+      <label>IVA del ticket<select name="iva"><option value="21">21 %</option><option value="10">10 %</option><option value="4">4 %</option><option value="0">Sin IVA</option></select></label>
+      <div class="full muted" id="fg-desglose" style="text-transform:none;letter-spacing:0;font-weight:400">Introduce el importe para ver el desglose.</div>
+      <div class="full row" style="justify-content:flex-end"><button type="button" class="btn" data-cerrar>Cancelar</button><button class="btn pri">Guardar gasto</button></div>
+    </form></div>`;
+  const f = d.querySelector('#fg');
+  const desglose = () => {
+    const t = Number(f.total.value) || 0, p = Number(f.iva.value), base = r2(t / (1 + p / 100));
+    d.querySelector('#fg-desglose').textContent = t ? `Base ${fmtEur2(base)} + IVA ${fmtEur2(r2(t - base))}. El IVA se resta en el 303 y la base reduce tu beneficio.` : 'Introduce el importe para ver el desglose.';
+  };
+  f.categoria.onchange = () => { f.iva.value = String(CATEGORIAS_GASTO[f.categoria.value]); desglose(); };
+  f.total.oninput = f.iva.onchange = desglose;
+  d.querySelectorAll('[data-cerrar]').forEach(b => b.onclick = () => d.close());
+  f.onsubmit = e => {
+    e.preventDefault();
+    const t = Number(f.total.value), p = Number(f.iva.value);
+    const g = hacerGasto(DB.gastos, { fecha: f.fecha.value, categoria: f.categoria.value, proveedor: f.proveedor.value.trim(), concepto: f.concepto.value.trim() || f.categoria.value, base: t / (1 + p / 100), ivaPct: p });
+    g.total = r2(t); g.iva = r2(t - g.base);
+    guardar(); d.close(); pintar(); toast(`Gasto de ${fmtEur2(t)} guardado`);
+  };
+  d.showModal();
+}
+function borrarGasto(id){
+  const i = DB.gastos.findIndex(g => g.id === id); if (i < 0) return;
+  const g = DB.gastos[i];
+  if (!confirm(`¿Borrar el gasto "${g.concepto}" de ${fmtEur2(g.total)} (${g.proveedor})?`)) return;
+  DB.gastos.splice(i, 1); guardar(); pintar(); toast('Gasto borrado');
+}
+
+/* ---------- Impuestos del trimestre (cálculo orientativo) ----------
+   Modelo 303: IVA cobrado en facturas − IVA pagado en gastos del trimestre.
+   Modelo 130: 20 % del rendimiento neto ACUMULADO del año (ingresos − gastos − 5 % de
+   gastos de difícil justificación, máx. 2.000 €) menos lo ya pagado en trimestres anteriores. */
+function plazoTrimestre(año, T){
+  return T < 4 ? { iso: `${año}-${['04','07','10'][T - 1]}-20`, txt: `20 de ${['abril','julio','octubre'][T - 1]} de ${año}` }
+               : { iso: `${Number(año) + 1}-01-30`, txt: `30 de enero de ${Number(año) + 1}` };
+}
+function resumenTrimestre(año, T){
+  año = String(año);
+  const enT = x => x.fecha.startsWith(año) && trimestre(x.fecha) === T;
+  const hastaT = x => x.fecha.startsWith(año) && trimestre(x.fecha) <= T;
+  const suma = (l, k) => r2(l.reduce((s, x) => s + x[k], 0));
+  const fac = DB.facturas.filter(enT), gas = DB.gastos.filter(enT);
+  const ivaRep = suma(fac, 'iva'), ivaSop = suma(gas, 'iva'), res303 = r2(ivaRep - ivaSop);
+  const ingAcum = suma(DB.facturas.filter(hastaT), 'base'), gasAcum = suma(DB.gastos.filter(hastaT), 'base');
+  const rend = r2(ingAcum - gasAcum), dificil = r2(Math.min(2000, Math.max(0, rend * 0.05))), rendNeto = r2(rend - dificil);
+  const pct = DB.ajustes.irpf130, cuota130 = r2(Math.max(0, rendNeto * pct / 100));
+  let previos = 0; for (let t = 1; t < T; t++) previos += resumenTrimestre(año, t).res130;
+  previos = r2(previos);
+  const res130 = r2(Math.max(0, cuota130 - previos));
+  const ingT = suma(fac, 'base'), gasT = suma(gas, 'base'), benef = r2(ingT - gasT);
+  const porCat = {}; gas.forEach(g => porCat[g.categoria] = (porCat[g.categoria] || 0) + g.base);
+  return { año, T, fac, gas, ivaRep, ivaSop, res303, ingAcum, gasAcum, rend, dificil, rendNeto, pct, cuota130, previos, res130,
+           ingT, gasT, benef, queda: r2(benef - res130), porCat, plazo: plazoTrimestre(año, T),
+           enCurso: año === HOY_ISO.slice(0, 4) && T === trimestre(HOY_ISO) };
+}
+function graficaMeses(año){
+  const ing = Array(12).fill(0), gas = Array(12).fill(0);
+  DB.facturas.forEach(f => { if (f.fecha.startsWith(año)) ing[Number(f.fecha.slice(5, 7)) - 1] += f.base; });
+  DB.gastos.forEach(g => { if (g.fecha.startsWith(año)) gas[Number(g.fecha.slice(5, 7)) - 1] += g.base; });
+  const max = Math.max(1, ...ing, ...gas), W = 720, H = 210, top = 14, bot = 26, cw = W / 12, bw = 20;
+  const y = v => top + (H - top - bot) * (1 - v / max), MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  const guias = [0.5, 1].map(f => `<line x1="0" x2="${W}" y1="${y(max * f)}" y2="${y(max * f)}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="0" y="${y(max * f) - 4}" class="g-eje">${fmtEur(max * f)}</text>`).join('');
+  const barras = MESES.map((m, i) => {
+    const x = i * cw + cw / 2;
+    const tip = `${m}: ingresos ${fmtEur(ing[i])} · gastos ${fmtEur(gas[i])} · beneficio ${fmtEur(ing[i] - gas[i])}`;
+    return `<g><title>${tip}</title>
+      <rect x="${x - bw - 1}" y="${y(ing[i])}" width="${bw}" height="${H - bot - y(ing[i])}" rx="3" fill="var(--lime)"/>
+      <rect x="${x + 1}" y="${y(gas[i])}" width="${bw}" height="${H - bot - y(gas[i])}" rx="3" fill="var(--orange)"/>
+      <text x="${x}" y="${H - 8}" text-anchor="middle" class="g-eje">${m}</text></g>`;
+  }).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" class="g-meses" role="img" aria-label="Ingresos y gastos por mes de ${año}">${guias}${barras}</svg>
+    <div class="leyenda"><span><i style="background:var(--lime)"></i>Ingresos (base)</span><span><i style="background:var(--orange)"></i>Gastos (base)</span></div>`;
+}
+function pintarTrimestre(){
+  const sel = document.getElementById('sel-trim');
+  if (!sel.options.length) {
+    const añoHoy = Number(HOY_ISO.slice(0, 4)), Thoy = trimestre(HOY_ISO), ops = [];
+    for (let a = añoHoy; a >= añoHoy - 1; a--) for (let t = 4; t >= 1; t--) if (a < añoHoy || t <= Thoy) ops.push(`<option value="${a}-${t}">${t}T ${a}${a === añoHoy && t === Thoy ? ' (en curso)' : ''}</option>`);
+    sel.innerHTML = ops.join('');
+  }
+  const [a, t] = sel.value.split('-'), R = resumenTrimestre(a, Number(t));
+  const lin = (txt, v, cls = '') => `<div class="lin ${cls}"><span>${txt}</span><b>${v}</b></div>`;
+  const cats = Object.entries(R.porCat).sort((x, y) => y[1] - x[1]), maxCat = Math.max(1, ...cats.map(c => c[1]));
+  const faltan = diasDesde(R.plazo.iso) * -1;
+  document.getElementById('trim-cont').innerHTML = `
+    ${R.enCurso ? `<div class="aviso-fiscal">📅 Trimestre en curso: los datos llegan hasta hoy. Los modelos 303 y 130 del ${R.T}T se presentan hasta el <b>${R.plazo.txt}</b> (quedan ${faltan} días).</div>` :
+      faltan >= 0 ? `<div class="aviso-fiscal urge">⚠ Presenta los modelos 303 y 130 del ${R.T}T antes del <b>${R.plazo.txt}</b> (quedan ${faltan} días).</div>` : ''}
+    <div class="grid2 trim">
+      <div class="card">
+        <h3>Modelo 303 · IVA <span class="n">${R.T}T ${R.año}</span></h3>
+        ${lin(`IVA cobrado en ${R.fac.length} facturas (repercutido)`, '+ ' + fmtEur2(R.ivaRep))}
+        ${lin(`IVA pagado en ${R.gas.length} gastos (soportado)`, '− ' + fmtEur2(R.ivaSop))}
+        <div class="lin tot ${R.res303 < 0 ? '' : 'warn'}"><span>${R.res303 >= 0 ? 'A ingresar a Hacienda' : 'A compensar en el siguiente trimestre'}</span><b>${fmtEur2(Math.abs(R.res303))}</b></div>
+        <p class="muted nota">Plazo: hasta el ${R.plazo.txt}.</p>
+      </div>
+      <div class="card">
+        <h3>Modelo 130 · IRPF <span class="n">acumulado de enero a ${['marzo','junio','septiembre','diciembre'][R.T - 1]}</span></h3>
+        ${lin('Ingresos del año (base)', fmtEur2(R.ingAcum))}
+        ${lin('Gastos deducibles del año (base)', '− ' + fmtEur2(R.gasAcum))}
+        ${lin('Gastos de difícil justificación (5 %)', '− ' + fmtEur2(R.dificil))}
+        ${lin('Rendimiento neto', fmtEur2(R.rendNeto), 'sub')}
+        ${lin(`${R.pct} % del rendimiento neto`, fmtEur2(R.cuota130))}
+        ${lin('Ya pagado en trimestres anteriores', '− ' + fmtEur2(R.previos))}
+        <div class="lin tot warn"><span>A ingresar a Hacienda</span><b>${fmtEur2(R.res130)}</b></div>
+        <p class="muted nota">Plazo: hasta el ${R.plazo.txt}.</p>
+      </div>
+    </div>
+    <div class="grid2 trim">
+      <div class="card">
+        <h3>Resultado del trimestre <span class="n">lo que de verdad te queda</span></h3>
+        ${lin(`Ingresos (${R.fac.length} facturas, sin IVA)`, fmtEur2(R.ingT))}
+        ${lin(`Gastos (${R.gas.length}, sin IVA, incluida la cuota de autónomos)`, '− ' + fmtEur2(R.gasT))}
+        ${lin('Beneficio antes de impuestos', fmtEur2(R.benef), 'sub')}
+        ${lin('Pago a cuenta del IRPF (modelo 130)', '− ' + fmtEur2(R.res130))}
+        <div class="lin tot"><span>Te queda limpio</span><b>${fmtEur2(R.queda)}</b></div>
+        <p class="muted nota">El IVA no es tuyo: lo cobras para Hacienda. Aparta ${fmtEur(Math.max(0, R.res303) + R.res130)} para los modelos 303 y 130.</p>
+      </div>
+      <div class="card">
+        <h3>Gastos por categoría <span class="n">${R.T}T ${R.año} · ${fmtEur(R.gasT)}</span></h3>
+        ${cats.map(([c, v]) => `<div class="canal"><span>${esc(c)}</span><div class="barra"><i style="width:${v / maxCat * 100}%;background:var(--orange)"></i></div><b>${fmtEur(v)}</b></div>`).join('') || '<div class="empty">Sin gastos en este trimestre.</div>'}
+      </div>
+    </div>
+    <div class="card">
+      <h3>Ingresos y gastos por mes <span class="n">${R.año}</span></h3>
+      ${graficaMeses(R.año)}
+    </div>
+    <p class="muted" style="margin-top:14px">Cálculo orientativo para autónomos en estimación directa simplificada, pensado para revisarlo con la gestoría. Los porcentajes se cambian en Ajustes.</p>`;
+}
+function verPestaña(tab){
+  document.querySelectorAll('#tabs-cuentas button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  ['facturas','gastos','trimestre'].forEach(x => document.getElementById('c-' + x).classList.toggle('hidden', x !== tab));
+}
+
+/* Marcar una factura como cobrada eligiendo la forma de pago */
+function abrirCobro(id){
+  const f = DB.facturas.find(x => x.id === id); if (!f) return;
+  const c = cliente(f.clienteId), d = document.getElementById('dlg-cita');
+  d.innerHTML = `
+    <div class="dh">${avatar(c)}<div class="grow"><h2>COBRAR FACTURA ${f.num}</h2><div class="muted" style="margin-top:4px">${esc(c.nombre)} · ${esc(f.concepto)}</div></div>
+      <button class="btn sm" data-cerrar aria-label="Cerrar">✕</button></div>
+    <div class="db">
+      <div class="cobro-total">${fmtEur2(f.total)}</div>
+      <p class="muted" style="margin:0 0 12px">¿Cómo te ha pagado?</p>
+      <div class="metodos">${METODOS.map(m => `<button class="opcion" data-metodo="${m}"><b>${m}</b></button>`).join('')}</div>
+      <div class="row" style="justify-content:flex-end;margin-top:16px">
+        <button class="btn wa" id="cb-wa">${ICON_WA}Recordar pago por WhatsApp</button>
+      </div>
+    </div>`;
+  d.querySelector('[data-cerrar]').onclick = () => d.close();
+  d.querySelector('#cb-wa').onclick = () => { d.close(); abrirWhatsApp(c.id, 'Cobrar', `cob-${f.id}`); };
+  d.querySelectorAll('[data-metodo]').forEach(b => b.onclick = () => {
+    f.estado = 'cobrada'; f.metodo = b.dataset.metodo; f.cobro = HOY_ISO;
+    DB.actividades.push({ id: nextId(DB.actividades), clienteId: c.id, fecha: HOY_ISO, tipo: 'cobro', importe: 0, nota: `Cobrada la factura ${f.num} (${fmtEur2(f.total)}) por ${f.metodo}` });
+    guardar(); d.close(); pintar(); toast(`Factura ${f.num} cobrada por ${f.metodo}`);
+  });
+  if (!d.open) d.showModal();
+}
+
+/* Factura imprimible (o "Guardar como PDF" desde el diálogo de impresión) */
+function verFactura(id){
+  const f = DB.facturas.find(x => x.id === id); if (!f) return;
+  const c = cliente(f.clienteId) || {}, a = DB.ajustes, d = document.getElementById('dlg-factura');
+  const simplificada = !c.nif;
+  d.innerHTML = `
+    <div class="dh no-print"><div class="grow"><h2>FACTURA ${f.num}</h2></div>
+      <button class="btn pri" id="fx-print">Imprimir / Guardar PDF</button><button class="btn sm" data-cerrar aria-label="Cerrar">✕</button></div>
+    <div class="papel">
+      <div class="p-top">
+        <div><div class="p-marca">${esc(a.marca)}</div><div>${esc(a.titular)}</div><div>NIF ${esc(a.nif)}</div><div>${esc(a.direccion)}</div><div>${esc(a.telefono)} · ${esc(a.email)}</div></div>
+        <div class="p-num"><div class="p-tipo">${simplificada ? 'Factura simplificada' : 'Factura'}</div><div class="p-n">Nº ${f.num}</div><div>Fecha: ${fmtFecha(f.fecha)}</div></div>
+      </div>
+      <div class="p-cli"><span>Cliente</span><b>${esc(c.nombre || '—')}</b>${c.nif ? `<div>NIF ${esc(c.nif)}</div>` : ''}${c.email ? `<div>${esc(c.email)}</div>` : ''}</div>
+      <table class="p-tabla">
+        <thead><tr><th>Concepto</th><th>Uds.</th><th class="num">Base</th><th class="num">IVA ${f.ivaPct} %</th><th class="num">Total</th></tr></thead>
+        <tbody><tr><td>${esc(f.concepto)}</td><td>1</td><td class="num">${fmtEur2(f.base)}</td><td class="num">${fmtEur2(f.iva)}</td><td class="num">${fmtEur2(f.total)}</td></tr></tbody>
+      </table>
+      <div class="p-tot">
+        <div><span>Base imponible</span>${fmtEur2(f.base)}</div>
+        <div><span>IVA (${f.ivaPct} %)</span>${fmtEur2(f.iva)}</div>
+        <div class="big"><span>TOTAL</span>${fmtEur2(f.total)}</div>
+      </div>
+      <div class="p-pie">
+        <div>${f.estado === 'cobrada' ? `Pagada el ${fmtFecha(f.cobro)} por ${esc(f.metodo)}.` : 'Pendiente de pago. Puede abonarse por Bizum o transferencia.'}</div>
+        <div>Actividad: ${esc(a.actividad)}. Documento ficticio, creado para una práctica académica.</div>
+      </div>
+    </div>`;
+  d.querySelector('[data-cerrar]').onclick = () => d.close();
+  d.querySelector('#fx-print').onclick = () => window.print();
+  d.showModal();
+}
+
+/* Exportar las facturas filtradas a CSV (se abre en Excel) para la gestoría */
+function exportarCSV(){
+  const n = v => v.toFixed(2).replace('.', ',');
+  const tab = document.querySelector('#tabs-cuentas .on').dataset.tab;
+  let filas, nombre;
+  if (tab === 'gastos') {
+    nombre = 'gastos';
+    filas = [['Fecha','Proveedor','Concepto','Categoría','Base','IVA %','Cuota IVA','Total']];
+    gastosFiltrados().slice().reverse().forEach(g => filas.push([g.fecha, g.proveedor, g.concepto, g.categoria, n(g.base), g.ivaPct, n(g.iva), n(g.total)]));
+  } else if (tab === 'trimestre') {
+    const [a, t] = document.getElementById('sel-trim').value.split('-'), R = resumenTrimestre(a, Number(t));
+    nombre = `resumen-${t}T-${a}`;
+    filas = [['Concepto','Importe'],
+      ['Modelo 303 · IVA repercutido', n(R.ivaRep)], ['Modelo 303 · IVA soportado', n(R.ivaSop)], ['Modelo 303 · Resultado', n(R.res303)],
+      ['Modelo 130 · Ingresos acumulados', n(R.ingAcum)], ['Modelo 130 · Gastos acumulados', n(R.gasAcum)], ['Modelo 130 · Difícil justificación 5 %', n(R.dificil)],
+      ['Modelo 130 · Rendimiento neto', n(R.rendNeto)], [`Modelo 130 · ${R.pct} %`, n(R.cuota130)], ['Modelo 130 · Pagos anteriores', n(R.previos)], ['Modelo 130 · A ingresar', n(R.res130)],
+      ['Trimestre · Ingresos', n(R.ingT)], ['Trimestre · Gastos', n(R.gasT)], ['Trimestre · Beneficio', n(R.benef)], ['Trimestre · Te queda', n(R.queda)]];
+  } else {
+    nombre = 'facturas';
+    filas = [['Número','Fecha','Cliente','NIF cliente','Concepto','Base','IVA %','Cuota IVA','Total','Estado','Forma de pago','Fecha cobro']];
+    facturasFiltradas().slice().reverse().forEach(f => {
+      const c = cliente(f.clienteId) || {};
+      filas.push([f.num, f.fecha, c.nombre || '', c.nif || '', f.concepto, n(f.base), f.ivaPct, n(f.iva), n(f.total), f.estado, f.metodo || '', f.cobro || '']);
+    });
+  }
+  const csv = '﻿' + filas.map(fila => fila.map(x => `"${String(x).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  const el = Object.assign(document.createElement('a'), { href: url, download: `${nombre}-${DB.ajustes.marca.replace(/\s+/g, '-').toLowerCase()}-${HOY_ISO}.csv` });
+  document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast('CSV descargado');
+}
+
+/* =========================================================
+   Ajustes
+   ========================================================= */
+function pintarAjustes(){
+  const a = DB.ajustes, f = document.getElementById('form-ajustes');
+  const campo = (name, label, val, extra = '') => `<label ${extra}>${label}<input name="${name}" value="${esc(val)}"></label>`;
+  const num = (name, label, val, suf, ayuda = '') => `<label>${label}<div class="suf"><input name="${name}" type="number" min="0" step="any" value="${val}"><span>${suf}</span></div>${ayuda ? `<small>${ayuda}</small>` : ''}</label>`;
+  f.innerHTML = `
+    <div class="aj-grid">
+      <div class="card"><h3>Datos fiscales del autónomo</h3>
+        <div class="f">
+          ${campo('marca', 'Nombre comercial', a.marca)}
+          ${campo('titular', 'Titular', a.titular)}
+          ${campo('nif', 'NIF', a.nif)}
+          ${campo('actividad', 'Actividad', a.actividad)}
+          ${campo('direccion', 'Dirección fiscal', a.direccion, 'class="full"')}
+          ${campo('telefono', 'Teléfono', a.telefono)}
+          ${campo('email', 'Email', a.email)}
+        </div>
+        <p class="muted aj-nota">Salen en las facturas. Todos son ficticios.</p>
+      </div>
+
+      <div class="card"><h3>Tarifas de bonos <span class="n">IVA incluido</span></h3>
+        <table class="aj-tabla">
+          <thead><tr><th>Bono</th><th>Precio</th><th>Validez</th><th>€ / sesión</th></tr></thead>
+          <tbody>${Object.keys(a.bonos).map(k => `<tr>
+            <td><b>${k} sesiones</b></td>
+            <td><div class="suf"><input name="precio-${k}" type="number" min="0" step="any" value="${a.bonos[k].precio}"><span>€</span></div></td>
+            <td><div class="suf"><input name="validez-${k}" type="number" min="1" step="1" value="${a.bonos[k].validez}"><span>días</span></div></td>
+            <td class="muted" data-ps="${k}">${fmtEur(a.bonos[k].precio / k)}</td></tr>`).join('')}</tbody>
+        </table>
+      </div>
+
+      <div class="card"><h3>Reglas del negocio</h3>
+        <div class="f">
+          ${num('horasCancelar', 'Aviso para cancelar gratis', a.horasCancelar, 'horas', 'Si cancela con menos, la sesión se descuenta')}
+          ${num('diasRiesgo', 'Cliente "no vuelve" tras', a.diasRiesgo, 'días', 'Sin venir. Crea tarea de recuperarlo')}
+          ${num('avisoSesiones', 'Avisar de renovar si quedan', a.avisoSesiones, 'sesiones', 'O menos en el bono')}
+          ${num('avisoDias', '…o si el bono caduca en', a.avisoDias, 'días')}
+        </div>
+      </div>
+
+      <div class="card"><h3>Impuestos y cuotas</h3>
+        <div class="f">
+          ${num('iva', 'IVA de tus servicios', a.iva, '%', 'Modelo 303, trimestral')}
+          ${num('irpf130', 'Pago fraccionado IRPF', a.irpf130, '%', 'Modelo 130, sobre el beneficio')}
+          ${num('cuotaAutonomos', 'Cuota de autónomos', a.cuotaAutonomos, '€/mes', 'Tarifa plana el primer año')}
+        </div>
+        <p class="muted aj-nota">Se usan para calcular facturas y el resumen de cuentas.</p>
+      </div>
+    </div>
+    <div class="row aj-pie"><button type="button" class="btn" id="aj-defecto">Valores por defecto</button><button class="btn pri">Guardar ajustes</button></div>`;
+  f.oninput = e => {
+    const m = e.target.name && e.target.name.match(/^precio-(\d+)$/);
+    if (m) f.querySelector(`[data-ps="${m[1]}"]`).textContent = fmtEur((Number(e.target.value) || 0) / Number(m[1]));
+  };
+  f.querySelector('#aj-defecto').onclick = () => {
+    if (!confirm('¿Volver a los ajustes por defecto?')) return;
+    DB.ajustes = clonar(AJUSTES_DEF); aplicarAjustes(); guardar(); pintar(); pintarAjustes(); toast('Ajustes restaurados');
+  };
+  f.onsubmit = e => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(f));
+    ['marca','titular','nif','actividad','direccion','telefono','email'].forEach(k => a[k] = d[k].trim());
+    Object.keys(a.bonos).forEach(k => { a.bonos[k].precio = Number(d['precio-' + k]) || 0; a.bonos[k].validez = Number(d['validez-' + k]) || 1; });
+    ['horasCancelar','diasRiesgo','avisoSesiones','avisoDias','iva','irpf130','cuotaAutonomos'].forEach(k => a[k] = Number(d[k]) || 0);
+    aplicarAjustes(); guardar(); pintar(); toast('Ajustes guardados');
+  };
+}
+
+/* =========================================================
    Navegación y eventos
    ========================================================= */
 function verVista(v){
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
-  ['hoy','clientes','embudo','tareas'].forEach(x => document.getElementById('v-' + x).classList.toggle('hidden', x !== v));
+  ['hoy','clientes','embudo','tareas','cuentas','ajustes'].forEach(x => document.getElementById('v-' + x).classList.toggle('hidden', x !== v));
   window.scrollTo(0, 0);
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => verVista(b.dataset.v));
 document.addEventListener('click', e => {
-  const mv = e.target.closest('[data-mover]'); if (mv) { moverLead(Number(mv.dataset.mover), mv.dataset.a); return; }
+  const mv = e.target.closest('[data-mover]'); if (mv) { e.stopPropagation(); if (mv.dataset.reprog) agendarPrueba(lead(Number(mv.dataset.mover))); else moverLead(Number(mv.dataset.mover), mv.dataset.a); return; }
   const w = e.target.closest('[data-wa]'); if (w) { e.stopPropagation(); abrirWhatsApp(Number(w.dataset.wa), w.dataset.tipo, w.dataset.key || '', w.dataset.hora || ''); return; }
   const ci = e.target.closest('[data-checkin]'); if (ci) { checkIn(Number(ci.dataset.checkin)); return; }
+  const wl = e.target.closest('[data-walead]'); if (wl) { e.stopPropagation(); abrirWhatsApp(leadComoCliente(lead(Number(wl.dataset.walead))), wl.dataset.tipo); return; }
+  const cl = e.target.closest('[data-clase]'); if (cl) { abrirClase(Number(cl.dataset.clase), cl.dataset.cita ? Number(cl.dataset.cita) : null); return; }
+  const gc = e.target.closest('[data-gestionar]'); if (gc) { gestionarCita(Number(gc.dataset.gestionar)); return; }
+  const dc = e.target.closest('[data-deshacer]'); if (dc) { deshacerCita(Number(dc.dataset.deshacer)); return; }
+  const tb = e.target.closest('[data-tab]'); if (tb) { verPestaña(tb.dataset.tab); return; }
+  const bg = e.target.closest('[data-borrargasto]'); if (bg) { borrarGasto(Number(bg.dataset.borrargasto)); return; }
+  const cb = e.target.closest('[data-cobrar]'); if (cb) { abrirCobro(Number(cb.dataset.cobrar)); return; }
+  const vf = e.target.closest('[data-verfac]'); if (vf) { verFactura(Number(vf.dataset.verfac)); return; }
+  const rn = e.target.closest('[data-renovar]'); if (rn) { avisoBono(cliente(Number(rn.dataset.renovar)), true); return; }
   const h = e.target.closest('[data-hecha]'); if (h) { e.stopPropagation(); completarTarea(h.dataset.hecha); return; }
   const f = e.target.closest('[data-ficha]'); if (f) { abrirFicha(Number(f.dataset.ficha)); return; }
   const g = e.target.closest('[data-goto]'); if (g) verVista(g.dataset.goto);
@@ -1114,13 +2331,24 @@ document.getElementById('filtro-estado').onchange = pintarClientes;
 document.getElementById('filtro-tarea').onchange = pintarTareas;
 document.getElementById('btn-nuevo').onclick = () => abrirFormulario(null);
 document.getElementById('btn-lead').onclick = nuevoLead;
+document.getElementById('btn-cita').onclick = nuevaCita;
+document.getElementById('btn-csv').onclick = exportarCSV;
+document.getElementById('btn-gasto').onclick = nuevoGasto;
+document.getElementById('buscar-gas').oninput = pintarGastos;
+document.getElementById('filtro-gas-cat').onchange = pintarGastos;
+document.getElementById('filtro-gas-periodo').onchange = pintarGastos;
+document.getElementById('sel-trim').onchange = pintarTrimestre;
+document.getElementById('buscar-fac').oninput = pintarCuentas;
+document.getElementById('filtro-fac-estado').onchange = pintarCuentas;
+document.getElementById('filtro-fac-periodo').onchange = pintarCuentas;
 document.getElementById('btn-reset').onclick = () => {
   if (!confirm('Se borrarán los cambios hechos en este navegador y se cargarán los 24 clientes de ejemplo. ¿Continuar?')) return;
-  DB = crearDatosEjemplo(); guardar(); pintar();
+  DB = crearDatosEjemplo(); sembrarPlanes(); aplicarAjustes(); guardar(); pintar(); pintarAjustes();
 };
 
 cargar();
 pintar();
+pintarAjustes();
 </script>
 </body>
 </html>

@@ -1,20 +1,31 @@
-# RAW Training · CRM de entrenamiento personal
+# RAW Training · CRM para una entrenadora personal autónoma
 
-CRM sencillo para **Marta Gil**, entrenadora personal (negocio ficticio) que vende bonos de 4, 8 y 12 sesiones.
+CRM *end to end* para **Marta Gil**, entrenadora personal autónoma (negocio ficticio) que vende bonos de 4, 8 y 12 sesiones.
+Pensado para **un solo autónomo**: desde que alguien pregunta por Instagram hasta que presenta el IVA del trimestre.
 Práctica de *Enterprise Resource Planning* (ESIC): diseñado, construido y publicado con ayuda de IA.
+
+## El recorrido completo
+
+**Interesado → clase de prueba → alta → venta del bono → factura → clases planificadas → check-in → progreso → aviso de renovación → renovación → cuentas del trimestre**
 
 ## Qué hace
 
-- **Hoy**: agenda del día con *check-in* (descuenta la sesión del bono) e indicadores: clientes activos, ingresos del mes, clientes que no vuelven y bonos por renovar.
-- **Clientes**: 24 fichas ficticias con buscador, bono como tarjeta de sellos, historial, contactos y **progreso** (marcas con mini gráfica).
-- **Embudo**: interesados → clase de prueba → cliente / perdido, con tasa de conversión y conversión por canal.
-- **Tareas**: renovaciones, recuperaciones y seguimientos generados automáticamente, con **mensajes de WhatsApp** ya redactados.
+- **Hoy**: agenda del día (simula Google Calendar) con *check-in*, cancelación con o sin aviso, "no vino", reprogramar y deshacer. Aviso de bonos a punto de acabarse con **Renovar ahora**. Clases de prueba de los interesados.
+- **Clases automáticas**: cada cliente sigue un ciclo de 12 sesiones (acumulación, fuerza, intensificación, descarga). La carga sale de su marca y sube si completó la clase anterior. Adapta ejercicios según las lesiones anotadas en su ficha y actualiza sus marcas solo.
+- **Clientes**: 24 fichas con buscador, bono como tarjeta de sellos, progreso con mini gráficas, facturas e historial.
+- **Embudo**: interesados y clases de prueba como protagonistas; clientes y perdidos en una franja compacta. Conversión por canal.
+- **Tareas**: renovar, recuperar, seguimiento y cobrar, generadas automáticamente, con **mensajes de WhatsApp** ya redactados.
+- **Cuentas**:
+  - Facturas automáticas con IVA desglosado (simplificadas si el cliente no tiene NIF), cobros y PDF.
+  - Gastos del negocio.
+  - **Modelo 303** (IVA) y **modelo 130** (IRPF) de cada trimestre, beneficio "limpio" y exportación a Excel (CSV) para la gestoría.
+- **Ajustes**: datos fiscales, tarifas, regla de cancelación, avisos, IVA, IRPF y cuota de autónomos.
 
 ## Cómo está hecho
 
 - Un único `index.html` (HTML + CSS + JavaScript, sin dependencias ni instalación).
-- Los datos de ejemplo están en el propio código. Sus fechas son relativas al día en que se abre, para que el CRM siempre parezca "vivo".
-- Lo que se cambia desde el navegador se guarda en ese navegador (`localStorage`). El botón *Restaurar datos de ejemplo* lo deja como al principio.
+- Los datos de ejemplo están en el propio código, con fechas relativas al día en que se abre, para que el CRM siempre parezca "vivo".
+- Lo que se cambia se guarda en el navegador (`localStorage`). El botón *Restaurar datos de ejemplo* lo deja como al principio.
 - Publicado en Vercel desde este repositorio: cada cambio que se sube a GitHub se publica solo.
 
-> Todos los datos son ficticios.
+> Todos los datos (clientes, NIF, facturas, gastos) son ficticios. Los cálculos fiscales son orientativos.
