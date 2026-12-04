@@ -6,7 +6,7 @@ Práctica de *Enterprise Resource Planning* (ESIC): diseñado, construido y publ
 
 ## El recorrido completo
 
-**Interesado → clase de prueba → alta → venta del bono → factura → clases planificadas → check-in → progreso → aviso de renovación → renovación → cuentas del trimestre**
+**Interesado → clase de prueba → alta → venta del bono → factura → clases planificadas → check-in → progreso → aviso de renovación → renovación → cuentas del trimestre → resumen del año y renta**
 
 ## Qué hace
 
@@ -17,9 +17,13 @@ Práctica de *Enterprise Resource Planning* (ESIC): diseñado, construido y publ
 - **Tareas**: renovar, recuperar, seguimiento y cobrar, generadas automáticamente, con **mensajes de WhatsApp** ya redactados.
 - **Cuentas**:
   - Facturas automáticas con IVA desglosado (simplificadas si el cliente no tiene NIF), cobros y PDF.
+  - **Facturas rectificativas** para devoluciones y correcciones (serie R), que restan en el IVA y en los ingresos.
   - Gastos del negocio.
   - **Modelo 303** (IVA) y **modelo 130** (IRPF) de cada trimestre, beneficio "limpio" y exportación a Excel (CSV) para la gestoría.
-- **Ajustes**: datos fiscales, tarifas, regla de cancelación, avisos, IVA, IRPF y cuota de autónomos.
+  - **Resumen anual**: modelo 390 y estimación de la renta (modelo 100) de la actividad.
+  - **Previsión de tesorería** a 3 meses: cobros pendientes, renovaciones esperadas, gastos fijos e impuestos.
+- **Google Calendar y Gmail**: cada cita se añade a Google Calendar con un clic (o toda la agenda en un archivo .ics), y las facturas, recordatorios de pago y el cierre del trimestre para la gestoría se envían por Gmail ya redactados. Sin instalar nada ni dar permisos.
+- **Ajustes**: datos fiscales, email de la gestoría, tarifas, regla de cancelación, avisos, IVA, IRPF y cuota de autónomos.
 
 ## Cómo está hecho
 
@@ -28,4 +32,4 @@ Práctica de *Enterprise Resource Planning* (ESIC): diseñado, construido y publ
 - Lo que se cambia se guarda en el navegador (`localStorage`). El botón *Restaurar datos de ejemplo* lo deja como al principio.
 - Publicado en Vercel desde este repositorio: cada cambio que se sube a GitHub se publica solo.
 
-> Todos los datos (clientes, NIF, facturas, gastos) son ficticios. Los cálculos fiscales son orientativos.
+> Todos los datos (clientes, NIF, facturas, gastos) son ficticios. Los cálculos fiscales son orientativos y no sustituyen a una gestoría. Para uso real, la facturación debería cumplir VeriFactu y los datos guardarse en una base de datos en la nube.
