@@ -83,6 +83,25 @@
   .aviso-t b{font-family:var(--display);font-size:24px;font-weight:400;letter-spacing:.5px;color:var(--orange)}
   .aviso-t span{font-size:12px;color:var(--muted)}
   .aviso-l{display:flex;gap:8px;flex-wrap:wrap;flex:1 1 480px}
+  .btn svg{width:16px;height:16px;flex:none}
+  button.btn:has(svg){display:inline-flex;align-items:center;gap:6px}
+  .opcion span svg{width:14px;height:14px;vertical-align:-2px;color:#8AB4F8}
+  #dlg-factura .dh h2{white-space:nowrap}
+  @media (max-width:600px){ #dlg-factura .dh{flex-wrap:wrap} #dlg-factura .dh .grow{flex:1 1 100%} }
+  .btn.gcal{color:#8AB4F8;border-color:rgba(138,180,248,.35)}
+  .btn.gcal:hover{border-color:#8AB4F8}
+  .h3-btns{margin-left:auto;display:flex;gap:6px}
+  .h3-btns .btn{display:inline-flex;align-items:center;gap:6px}
+  .mini-cal{background:none;border:0;padding:0 0 0 6px;color:#8AB4F8;cursor:pointer;vertical-align:-3px}
+  .mini-cal svg{width:14px;height:14px}
+  .gicon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(138,180,248,.15);color:#8AB4F8}
+  .gicon svg{width:24px;height:24px}
+  .opcion.paso{cursor:default;align-items:flex-start}
+  .opcion.paso .btn{display:inline-flex;align-items:center;gap:8px;align-self:flex-start}
+  .gestoria{display:flex;align-items:center;gap:16px;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:20px;flex-wrap:wrap}
+  .gestoria div{display:flex;flex-direction:column;gap:2px}
+  .gestoria span{font-size:13px;color:var(--muted)}
+  .gestoria .btn{display:inline-flex;align-items:center;gap:8px}
   .aviso-c{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px 6px 6px;cursor:pointer;color:var(--ink);font:13px var(--body);text-align:left}
   .aviso-c:hover{border-color:var(--orange)}
   .aviso-c span{display:flex;flex-direction:column}
@@ -430,7 +449,7 @@
       <div id="aviso-bonos"></div>
       <div class="grid2">
         <div class="card">
-          <h3>Agenda de hoy <span class="n" id="agenda-n"></span><button class="btn sm h3-btn" id="btn-cita">+ Cita</button></h3>
+          <h3>Agenda de hoy <span class="n" id="agenda-n"></span><span class="h3-btns"><button class="btn sm" id="btn-gcal" title="Pasar la agenda a Google Calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span class="hide-m">Google Calendar</span></button><button class="btn sm" id="btn-cita">+ Cita</button></span></h3>
           <div id="agenda"></div>
           <div id="proximas"></div>
         </div>
@@ -590,6 +609,7 @@ let BONOS = BONOS_DEF;  // se sobrescribe con los Ajustes
 const AJUSTES_DEF = {
   marca: 'RAW Training', titular: 'Marta Gil Sánchez', nif: '12345678Z',
   direccion: 'C/ del Ejemplo 14, local 2 · 28015 Madrid', telefono: '600 000 000', email: 'hola@rawtraining.example',
+  gestoria: 'gestoria@example.com',
   actividad: 'Entrenamiento personal (IAE 967.2)',
   bonos: { 4: { precio: 140, validez: 30 }, 8: { precio: 260, validez: 60 }, 12: { precio: 360, validez: 90 } },
   horasCancelar: 24,   // cancelar con más antelación no gasta sesión
@@ -1375,6 +1395,107 @@ function toast(msg){
   document.body.appendChild(t); setTimeout(() => t.remove(), 1800);
 }
 
+/* ---------- Google Calendar y Gmail ----------
+   Igual que WhatsApp: el CRM prepara el evento o el correo y Google lo abre ya rellenado.
+   No hace falta instalar nada ni dar permisos; Marta solo pulsa "Guardar" o "Enviar". */
+const ICON_CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
+const ICON_MAIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg>';
+const DUR_CITA = 60; // minutos
+const abrirURL = url => window.open(url, '_blank', 'noopener');
+const qsG = o => Object.entries(o).filter(([, v]) => v).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
+const horaGCal = (iso, hora, mas = 0) => {
+  const [h, m] = hora.split(':').map(Number), t = h * 60 + m + mas;
+  return `${iso.replace(/-/g, '')}T${String(Math.floor(t / 60)).padStart(2, '0')}${String(t % 60).padStart(2, '0')}00`;
+};
+function eventoCita(id){
+  const { s, f } = buscarCita(id); if (!s) return null;
+  if (s.leadId) {
+    const l = lead(s.leadId); if (!l) return null;
+    return { id: s.id, fecha: f, hora: s.hora, titulo: `Clase de prueba · ${l.nombre}`,
+      detalles: `Clase de prueba gratis. Llegó por ${l.origen}. Objetivo: ${l.objetivo}.${l.telefono ? ` Tel. ${l.telefono}.` : ''}\nCreado desde el CRM de ${DB.ajustes.marca}.` };
+  }
+  const c = cliente(s.clienteId); if (!c) return null;
+  return { id: s.id, fecha: f, hora: s.hora, titulo: `Entrenamiento · ${c.nombre}`, invitado: c.email,
+    detalles: `${c.objetivo}. Bono: ${c.bono ? `${c.bono.restantes} de ${c.bono.sesiones} sesiones` : 'sin bono'}. Tel. ${c.telefono}.${c.nota ? `\nOjo: ${c.nota}` : ''}\nCreado desde el CRM de ${DB.ajustes.marca}.` };
+}
+const urlCalendar = ev => 'https://calendar.google.com/calendar/render?' + qsG({ action: 'TEMPLATE', text: ev.titulo,
+  dates: `${horaGCal(ev.fecha, ev.hora)}/${horaGCal(ev.fecha, ev.hora, DUR_CITA)}`, ctz: 'Europe/Madrid',
+  details: ev.detalles, location: DB.ajustes.direccion, add: ev.invitado });
+function citaACalendar(id){ const ev = eventoCita(id); if (ev) abrirURL(urlCalendar(ev)); }
+
+/* Toda la agenda pendiente (hoy y próximos días) en un archivo .ics para importarlo de una vez */
+function exportarAgendaICS(){
+  const evs = Object.keys(DB.agenda).filter(f => f >= HOY_ISO).sort()
+    .flatMap(f => citasDe(f).filter(s => s.estado === 'pendiente').map(s => eventoCita(s.id))).filter(Boolean);
+  const txt = x => String(x).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/[,;]/g, m => '\\' + m);
+  const ahora = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//${DB.ajustes.marca}//CRM//ES`, 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    ...evs.flatMap(ev => ['BEGIN:VEVENT', `UID:cita-${ev.id}-${ev.fecha}@raw-training-crm`, `DTSTAMP:${ahora}`,
+      `DTSTART;TZID=Europe/Madrid:${horaGCal(ev.fecha, ev.hora)}`, `DTEND;TZID=Europe/Madrid:${horaGCal(ev.fecha, ev.hora, DUR_CITA)}`,
+      `SUMMARY:${txt(ev.titulo)}`, `DESCRIPTION:${txt(ev.detalles)}`, `LOCATION:${txt(DB.ajustes.direccion)}`, 'END:VEVENT']),
+    'END:VCALENDAR'].join('\r\n');
+  const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+  const el = Object.assign(document.createElement('a'), { href: url, download: `agenda-${HOY_ISO}.ics` });
+  document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return evs.length;
+}
+function dialogoCalendar(){
+  const d = document.getElementById('dlg-cita');
+  const n = Object.keys(DB.agenda).filter(f => f >= HOY_ISO).reduce((t, f) => t + citasDe(f).filter(s => s.estado === 'pendiente').length, 0);
+  d.innerHTML = `
+    <div class="dh"><div class="gicon">${ICON_CAL}</div><div class="grow"><h2>GOOGLE CALENDAR</h2><div class="muted" style="margin-top:4px">Lleva tu agenda del CRM a tu calendario de Google</div></div>
+      <button class="btn sm" data-cerrar aria-label="Cerrar">✕</button></div>
+    <div class="db">
+      <div class="opciones">
+        <div class="opcion paso"><b>1 · Descarga tu agenda</b><span>${n} citas pendientes (hoy y próximos días) en un archivo de calendario (.ics).</span>
+          <button class="btn pri" id="gc-ics" style="margin-top:10px">${ICON_CAL}Descargar agenda (.ics)</button></div>
+        <div class="opcion paso"><b>2 · Impórtala en Google Calendar</b><span>Configuración → Importar y exportar → elige el archivo. Se hace una vez; las citas nuevas puedes añadirlas una a una con el botón ${ICON_CAL} de cada cita.</span>
+          <button class="btn" id="gc-abrir" style="margin-top:10px">Abrir Google Calendar</button></div>
+      </div>
+      <p class="muted" style="margin-top:14px">Al añadir una cita suelta, el cliente va como invitado: si guardas el evento con su email, le llega la invitación.</p>
+    </div>`;
+  d.querySelector('[data-cerrar]').onclick = () => d.close();
+  d.querySelector('#gc-ics').onclick = () => { const k = exportarAgendaICS(); toast(`${k} citas descargadas`); };
+  d.querySelector('#gc-abrir').onclick = () => abrirURL('https://calendar.google.com/calendar/r/settings/export');
+  d.showModal();
+}
+
+/* Gmail: abre un correo nuevo ya escrito */
+const urlGmail = (para, asunto, cuerpo) => 'https://mail.google.com/mail/?' + qsG({ view: 'cm', fs: '1', to: para, su: asunto, body: cuerpo });
+const firma = () => `\n\nUn saludo,\n${DB.ajustes.titular.split(' ')[0]}\n${DB.ajustes.marca} · ${DB.ajustes.telefono}`;
+function gmail(para, asunto, cuerpo){
+  if (!para) { alert('No hay email guardado. Añádelo en la ficha (o en Ajustes, para la gestoría).'); return; }
+  abrirURL(urlGmail(para, asunto, cuerpo));
+  return true;
+}
+function emailFactura(id){
+  const f = DB.facturas.find(x => x.id === id), c = f && cliente(f.clienteId); if (!c) return;
+  const pago = f.estado === 'cobrada' ? `Ya está pagada (${f.metodo}, ${fmtFecha(f.cobro)}). ¡Gracias!`
+    : `Puedes pagarla por Bizum o transferencia cuando te venga bien.`;
+  if (gmail(c.email, `Factura ${f.num} · ${DB.ajustes.marca}`,
+    `Hola ${nombreCorto(c)}:\n\nTe envío la factura ${f.num} del ${fmtFecha(f.fecha)}.\n\n` +
+    `Concepto: ${f.concepto}\nBase: ${fmtEur2(f.base)} · IVA ${f.ivaPct} %: ${fmtEur2(f.iva)}\nTotal: ${fmtEur2(f.total)}\n\n${pago}\n\nTe la adjunto en PDF.` + firma()))
+    DB.actividades.push({ id: nextId(DB.actividades), clienteId: c.id, fecha: HOY_ISO, tipo: 'email', importe: 0, nota: `Factura ${f.num} enviada por email` }), guardar();
+}
+function emailCobro(id){
+  const f = DB.facturas.find(x => x.id === id), c = f && cliente(f.clienteId); if (!c) return;
+  if (gmail(c.email, `Recordatorio de pago · factura ${f.num}`,
+    `Hola ${nombreCorto(c)}:\n\nTe recuerdo que tienes pendiente la factura ${f.num} del ${fmtFecha(f.fecha)} (${f.concepto}) por ${fmtEur2(f.total)}.\n\n` +
+    `Puedes pagarla por Bizum al ${DB.ajustes.telefono} o por transferencia. Si ya lo has hecho, ignora este correo.` + firma()))
+    DB.actividades.push({ id: nextId(DB.actividades), clienteId: c.id, fecha: HOY_ISO, tipo: 'email', importe: 0, nota: `Recordatorio de pago de la factura ${f.num} por email` }), guardar();
+}
+function emailGestoria(){
+  const [a, t] = document.getElementById('sel-trim').value.split('-'), R = resumenTrimestre(a, Number(t));
+  const A = DB.ajustes;
+  if (!A.gestoria) { alert('Añade el email de tu gestoría en Ajustes.'); verVista('ajustes'); return; }
+  exportarCSV();
+  gmail(A.gestoria, `Cierre del ${t}T ${a} · ${A.titular} (NIF ${A.nif})`,
+    `Hola:\n\nOs paso el cierre del ${t}T ${a} para revisar y presentar los modelos.\n\n` +
+    `MODELO 303 · IVA\n- IVA repercutido (${R.fac.length} facturas): ${fmtEur2(R.ivaRep)}\n- IVA soportado (${R.gas.length} gastos): ${fmtEur2(R.ivaSop)}\n- Resultado: ${fmtEur2(R.res303)}\n\n` +
+    `MODELO 130 · IRPF (acumulado del año)\n- Ingresos: ${fmtEur2(R.ingAcum)}\n- Gastos: ${fmtEur2(R.gasAcum)}\n- Rendimiento neto: ${fmtEur2(R.rendNeto)}\n- A ingresar: ${fmtEur2(R.res130)}\n\n` +
+    `Plazo: hasta el ${R.plazo.txt}.\n\nOs adjunto el Excel con el resumen; si necesitáis el detalle de facturas o gastos, os lo mando también.` + firma());
+}
+
 function abrirWhatsApp(clienteId, tipo = 'Libre', key = '', hora = ''){
   const c = typeof clienteId === 'object' ? clienteId : cliente(clienteId); if (!c) return;
   const d = document.getElementById('dlg-wa');
@@ -1474,6 +1595,7 @@ function pintarHoy(){
           <div class="meta">Interesado · ${esc(l.origen)} · ${esc(l.objetivo)}</div></div>
         <div class="row" style="flex-wrap:nowrap">${s.estado === 'pendiente' ? `
           <button class="btn sm wa" data-walead="${l.id}" data-tipo="RecordatorioPrueba" title="Confirmar por WhatsApp" aria-label="Confirmar por WhatsApp">${ICON_WA}</button>
+          <button class="btn sm gcal" data-gcal="${s.id}" title="Añadir a Google Calendar" aria-label="Añadir a Google Calendar">${ICON_CAL}</button>
           <button class="btn sm" data-mover="${l.id}" data-a="perdido">No se apunta</button>
           <button class="btn sm pri" data-mover="${l.id}" data-a="cliente">Se apunta ✓</button>` : `<span class="est est-${s.estado === 'asistio' ? 'ok' : 'gris'}">${txt}</span>`}</div>
       </div>`;
@@ -1489,6 +1611,7 @@ function pintarHoy(){
       <div class="row" style="flex-wrap:nowrap">
         ${s.estado === 'pendiente' ? `
           <button class="btn sm wa" data-wa="${c.id}" data-tipo="Recordatorio" data-hora="${s.hora}" title="Enviar recordatorio por WhatsApp" aria-label="Recordatorio por WhatsApp">${ICON_WA}</button>
+          <button class="btn sm gcal" data-gcal="${s.id}" title="Añadir a Google Calendar" aria-label="Añadir a Google Calendar">${ICON_CAL}</button>
           <button class="btn sm" data-gestionar="${s.id}" title="Cancelar, no vino o reprogramar">Gestionar</button>
           <button class="btn sm" data-clase="${c.id}" data-cita="${s.id}" title="Preparar la clase según su progresión">Clase</button>
           <button class="btn sm pri" data-checkin="${s.id}">Check-in</button>` : `
@@ -1503,9 +1626,9 @@ function pintarHoy(){
     .flatMap(f => citasDe(f).filter(s => s.estado === 'pendiente').map(s => ({ ...s, f }))).slice(0, 5);
   document.getElementById('proximas').innerHTML = prox.length ? `<div class="prox"><span class="prox-t">Próximos días</span>${prox.map(s => {
     const dia = parse(s.f).toLocaleDateString('es-ES', { weekday:'short', day:'numeric' });
-    if (s.leadId) { const l = lead(s.leadId); return l ? `<span class="prox-i" data-goto="embudo"><b>${dia} · ${s.hora}</b> ${esc(l.nombre.split(' ')[0])} · prueba</span>` : ''; }
+    if (s.leadId) { const l = lead(s.leadId); return l ? `<span class="prox-i" data-goto="embudo"><b>${dia} · ${s.hora}</b> ${esc(l.nombre.split(' ')[0])} · prueba<button class="mini-cal" data-gcal="${s.id}" title="Añadir a Google Calendar">${ICON_CAL}</button></span>` : ''; }
     const c = cliente(s.clienteId); if (!c) return '';
-    return `<span class="prox-i" data-ficha="${c.id}"><b>${dia} · ${s.hora}</b> ${esc(nombreCorto(c))}</span>`; }).join('')}</div>` : '';
+    return `<span class="prox-i" data-ficha="${c.id}"><b>${dia} · ${s.hora}</b> ${esc(nombreCorto(c))}<button class="mini-cal" data-gcal="${s.id}" title="Añadir a Google Calendar">${ICON_CAL}</button></span>`; }).join('')}</div>` : '';
 
   document.getElementById('urg-n').textContent = `${tareas.length} pendientes`;
   document.getElementById('hoy-tareas').innerHTML = tareas.slice(0, 6).map(itemTarea).join('') || '<li class="empty">Nada pendiente.</li>';
@@ -1651,7 +1774,7 @@ function pintarEmbudo(){
         estado = `<span class="fecha-prueba ${hoy ? 'hoy' : pasado ? 'pasada' : ''}">📅 ${fmtDiaCorto(pr.fecha)} · ${pr.hora}${pasado ? ' · ¿se apunta?' : ''}</span>`;
         acc = (hoy || pasado)
           ? `<button class="btn pri" data-mover="${l.id}" data-a="cliente">Se apunta ✓</button><button class="btn ghost" data-mover="${l.id}" data-a="perdido">No se apunta</button>`
-          : `${waBtn(l, 'RecordatorioPrueba', 'Recordar')}<button class="btn" data-mover="${l.id}" data-a="prueba" data-reprog="1">Cambiar fecha</button><button class="btn ghost" data-mover="${l.id}" data-a="perdido">Cancela</button>`;
+          : `${waBtn(l, 'RecordatorioPrueba', 'Recordar')}<button class="btn gcal" data-gcal="${pr.citaId}" title="Añadir a Google Calendar" aria-label="Añadir a Google Calendar">${ICON_CAL}</button><button class="btn" data-mover="${l.id}" data-a="prueba" data-reprog="1">Cambiar fecha</button><button class="btn ghost" data-mover="${l.id}" data-a="perdido">Cancela</button>`;
       }
     }
     return `<div class="lead" draggable="true" data-lead="${l.id}">
@@ -1836,6 +1959,7 @@ function abrirFicha(id){
           <input id="f-notacont" placeholder="¿Qué habéis hablado?" style="flex:1;min-width:200px">
           <button class="btn" id="f-contacto">Guardar</button>
           <button class="btn wa" data-wa="${c.id}" data-tipo="Libre">${ICON_WA}Escribir por WhatsApp</button>
+          <button class="btn" data-mail="${c.id}">${ICON_MAIL}Escribir email</button>
         </div>
       </div>
 
@@ -2094,6 +2218,8 @@ function pintarTrimestre(){
   document.getElementById('trim-cont').innerHTML = `
     ${R.enCurso ? `<div class="aviso-fiscal">📅 Trimestre en curso: los datos llegan hasta hoy. Los modelos 303 y 130 del ${R.T}T se presentan hasta el <b>${R.plazo.txt}</b> (quedan ${faltan} días).</div>` :
       faltan >= 0 ? `<div class="aviso-fiscal urge">⚠ Presenta los modelos 303 y 130 del ${R.T}T antes del <b>${R.plazo.txt}</b> (quedan ${faltan} días).</div>` : ''}
+    <div class="gestoria"><div><b>¿Lo presenta tu gestoría?</b><span>Mándale el resumen del ${R.T}T por Gmail; el Excel se descarga para adjuntarlo.</span></div>
+      <button class="btn" id="btn-gestoria">${ICON_MAIL}Enviar a la gestoría</button></div>
     <div class="grid2 trim">
       <div class="card">
         <h3>Modelo 303 · IVA <span class="n">${R.T}T ${R.año}</span></h3>
@@ -2152,11 +2278,13 @@ function abrirCobro(id){
       <p class="muted" style="margin:0 0 12px">¿Cómo te ha pagado?</p>
       <div class="metodos">${METODOS.map(m => `<button class="opcion" data-metodo="${m}"><b>${m}</b></button>`).join('')}</div>
       <div class="row" style="justify-content:flex-end;margin-top:16px">
+        <button class="btn" id="cb-mail">${ICON_MAIL}Recordar por email</button>
         <button class="btn wa" id="cb-wa">${ICON_WA}Recordar pago por WhatsApp</button>
       </div>
     </div>`;
   d.querySelector('[data-cerrar]').onclick = () => d.close();
   d.querySelector('#cb-wa').onclick = () => { d.close(); abrirWhatsApp(c.id, 'Cobrar', `cob-${f.id}`); };
+  d.querySelector('#cb-mail').onclick = () => { d.close(); emailCobro(f.id); };
   d.querySelectorAll('[data-metodo]').forEach(b => b.onclick = () => {
     f.estado = 'cobrada'; f.metodo = b.dataset.metodo; f.cobro = HOY_ISO;
     DB.actividades.push({ id: nextId(DB.actividades), clienteId: c.id, fecha: HOY_ISO, tipo: 'cobro', importe: 0, nota: `Cobrada la factura ${f.num} (${fmtEur2(f.total)}) por ${f.metodo}` });
@@ -2172,7 +2300,7 @@ function verFactura(id){
   const simplificada = !c.nif;
   d.innerHTML = `
     <div class="dh no-print"><div class="grow"><h2>FACTURA ${f.num}</h2></div>
-      <button class="btn pri" id="fx-print">Imprimir / Guardar PDF</button><button class="btn sm" data-cerrar aria-label="Cerrar">✕</button></div>
+      <button class="btn" id="fx-mail">${ICON_MAIL}<span class="hide-m">Enviar por Gmail</span></button><button class="btn pri" id="fx-print"><span class="hide-m">Imprimir / Guardar </span>PDF</button><button class="btn sm" data-cerrar aria-label="Cerrar">✕</button></div>
     <div class="papel">
       <div class="p-top">
         <div><div class="p-marca">${esc(a.marca)}</div><div>${esc(a.titular)}</div><div>NIF ${esc(a.nif)}</div><div>${esc(a.direccion)}</div><div>${esc(a.telefono)} · ${esc(a.email)}</div></div>
@@ -2195,6 +2323,7 @@ function verFactura(id){
     </div>`;
   d.querySelector('[data-cerrar]').onclick = () => d.close();
   d.querySelector('#fx-print').onclick = () => window.print();
+  d.querySelector('#fx-mail').onclick = () => emailFactura(f.id);
   d.showModal();
 }
 
@@ -2248,6 +2377,7 @@ function pintarAjustes(){
           ${campo('direccion', 'Dirección fiscal', a.direccion, 'class="full"')}
           ${campo('telefono', 'Teléfono', a.telefono)}
           ${campo('email', 'Email', a.email)}
+          ${campo('gestoria', 'Email de la gestoría', a.gestoria)}
         </div>
         <p class="muted aj-nota">Salen en las facturas. Todos son ficticios.</p>
       </div>
@@ -2293,7 +2423,7 @@ function pintarAjustes(){
   f.onsubmit = e => {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(f));
-    ['marca','titular','nif','actividad','direccion','telefono','email'].forEach(k => a[k] = d[k].trim());
+    ['marca','titular','nif','actividad','direccion','telefono','email','gestoria'].forEach(k => a[k] = d[k].trim());
     Object.keys(a.bonos).forEach(k => { a.bonos[k].precio = Number(d['precio-' + k]) || 0; a.bonos[k].validez = Number(d['validez-' + k]) || 1; });
     ['horasCancelar','diasRiesgo','avisoSesiones','avisoDias','iva','irpf130','cuotaAutonomos'].forEach(k => a[k] = Number(d[k]) || 0);
     aplicarAjustes(); guardar(); pintar(); toast('Ajustes guardados');
@@ -2310,6 +2440,10 @@ function verVista(v){
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => verVista(b.dataset.v));
 document.addEventListener('click', e => {
+  const gl = e.target.closest('[data-gcal]'); if (gl) { e.stopPropagation(); citaACalendar(Number(gl.dataset.gcal)); return; }
+  const ml = e.target.closest('[data-mail]'); if (ml) { const c = cliente(Number(ml.dataset.mail)); if (c) gmail(c.email, `${DB.ajustes.marca}`, `Hola ${nombreCorto(c)}:\n\n` + firma()); return; }
+  if (e.target.closest('#btn-gcal')) { dialogoCalendar(); return; }
+  if (e.target.closest('#btn-gestoria')) { emailGestoria(); return; }
   const mv = e.target.closest('[data-mover]'); if (mv) { e.stopPropagation(); if (mv.dataset.reprog) agendarPrueba(lead(Number(mv.dataset.mover))); else moverLead(Number(mv.dataset.mover), mv.dataset.a); return; }
   const w = e.target.closest('[data-wa]'); if (w) { e.stopPropagation(); abrirWhatsApp(Number(w.dataset.wa), w.dataset.tipo, w.dataset.key || '', w.dataset.hora || ''); return; }
   const ci = e.target.closest('[data-checkin]'); if (ci) { checkIn(Number(ci.dataset.checkin)); return; }
