@@ -1,7 +1,7 @@
 # RAW Training · CRM para una entrenadora personal autónoma
 
 CRM *end to end* para **Marta Gil**, entrenadora personal autónoma (negocio ficticio) que vende bonos de 4, 8 y 12 sesiones.
-Pensado para **un solo autónomo**: desde que alguien pregunta por Instagram hasta que presenta el IVA del trimestre.
+Pensado para **un solo autónomo**: desde que alguien pregunta por Instagram hasta que presenta el IVA del trimestre y la renta del año.
 Práctica de *Enterprise Resource Planning* (ESIC): diseñado, construido y publicado con ayuda de IA.
 
 ## El recorrido completo
@@ -10,7 +10,7 @@ Práctica de *Enterprise Resource Planning* (ESIC): diseñado, construido y publ
 
 ## Qué hace
 
-- **Hoy**: agenda del día (simula Google Calendar) con *check-in*, cancelación con o sin aviso, "no vino", reprogramar y deshacer. Aviso de bonos a punto de acabarse con **Renovar ahora**. Clases de prueba de los interesados.
+- **Hoy**: agenda del día (se pasa a Google Calendar) con *check-in*, cancelación con o sin aviso, "no vino", reprogramar y deshacer. Aviso de bonos a punto de acabarse con **Renovar ahora**. Clases de prueba de los interesados.
 - **Clases automáticas**: cada cliente sigue un ciclo de 12 sesiones (acumulación, fuerza, intensificación, descarga). La carga sale de su marca y sube si completó la clase anterior. Adapta ejercicios según las lesiones anotadas en su ficha y actualiza sus marcas solo.
 - **Clientes**: 24 fichas con buscador, bono como tarjeta de sellos, progreso con mini gráficas, facturas e historial.
 - **Embudo**: interesados y clases de prueba como protagonistas; clientes y perdidos en una franja compacta. Conversión por canal.
